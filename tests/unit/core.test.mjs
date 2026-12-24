@@ -12,7 +12,7 @@ import es from '../../extension/i18n/es.js';
 import en from '../../extension/i18n/en.js';
 import {
   parseLine, buildRuleset, buildParamsRuleset, buildGpcRuleset, buildAll, buildDomainRuleset, buildHttpsRuleset,
-  parseDomainList, TRACKING_PARAMS,
+  parseDomainList, statsModule, TRACKING_PARAMS,
 } from '../../tools/build-rules.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -154,7 +154,7 @@ test('las reglas incluidas en la extensión están al día con las listas', () =
     const saved = readFileSync(join(root, 'extension', 'rules', `${name}.json`), 'utf8');
     assert.equal(saved, `${JSON.stringify(rules)}\n`, `rules/${name}.json no coincide con las listas`);
   }
-  assert.deepEqual(JSON.parse(readFileSync(join(root, 'extension', 'rules', 'stats.json'), 'utf8')), stats);
+  assert.equal(readFileSync(join(root, 'extension', 'core', 'stats.js'), 'utf8'), statsModule(stats));
   const domains = new Set(rulesets.trackers.flatMap((rule) => rule.condition.requestDomains));
   for (const known of ['google-analytics.com', 'hotjar.com', 'scorecardresearch.com', 'clarity.ms']) {
     assert.ok(domains.has(known), `falta ${known}`);

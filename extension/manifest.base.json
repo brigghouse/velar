@@ -50,9 +50,19 @@
         "path": "rules/ads.json"
       },
       {
-        "id": "cloaked",
+        "id": "cloaked_1",
         "enabled": false,
-        "path": "rules/cloaked.json"
+        "path": "rules/cloaked_1.json"
+      },
+      {
+        "id": "cloaked_2",
+        "enabled": false,
+        "path": "rules/cloaked_2.json"
+      },
+      {
+        "id": "cloaked_3",
+        "enabled": false,
+        "path": "rules/cloaked_3.json"
       },
       {
         "id": "danger",

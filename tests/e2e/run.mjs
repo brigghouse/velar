@@ -109,7 +109,7 @@ try {
   await waitIdle(page);
   assert.equal(Number(await page.getAttribute('.score', 'data-score')), 100);
   const enabled = await worker.evaluate(() => chrome.declarativeNetRequest.getEnabledRulesets());
-  assert.deepEqual(enabled.sort(), ['ads', 'cloaked', 'danger', 'trackers']);
+  assert.deepEqual(enabled.sort(), ['ads', 'cloaked_1', 'cloaked_2', 'cloaked_3', 'danger', 'trackers']);
 
   const settings = await worker.evaluate(async () => {
     const wanted = {
@@ -151,9 +151,9 @@ try {
 
   const lists = (name) => JSON.parse(readFileSync(join(dist, 'rules', `${name}.json`), 'utf8'))[0].condition.requestDomains;
   const dangerous = lists('danger')[0];
-  const disguised = lists('cloaked').find((domain) => domain.split('.').length >= 3);
+  const disguised = lists('cloaked_2').find((domain) => domain.split('.').length >= 3);
   assert.deepEqual(await outcome(worker, { url: `https://${dangerous}/`, type: 'main_frame' }), ['danger']);
-  assert.deepEqual(await outcome(worker, { url: `https://${disguised}/t.js`, initiator: `https://${disguised.split('.').slice(1).join('.')}`, type: 'script' }), ['cloaked']);
+  assert.deepEqual(await outcome(worker, { url: `https://${disguised}/t.js`, initiator: `https://${disguised.split('.').slice(1).join('.')}`, type: 'script' }), ['cloaked_2']);
   assert.deepEqual(await outcome(worker, { url: `https://${disguised}/`, type: 'main_frame' }), []);
   step('se bloquean webs peligrosas enteras y rastreadores disfrazados de dominio propio');
 

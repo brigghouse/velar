@@ -21,10 +21,10 @@ export function manifestFor(target) {
     manifest.browser_specific_settings = {
       gecko: {
         id: 'velar@brigghouse.github.io',
-        strict_min_version: '128.0',
+        strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] },
       },
-      gecko_android: { strict_min_version: '128.0' },
+      gecko_android: { strict_min_version: '142.0' },
     };
     return manifest;
   }
@@ -35,7 +35,7 @@ export function manifestFor(target) {
     delete manifest.incognito;
     // Safari convierte cada dominio en una regla propia y tiene un tope: la lista grande se queda fuera.
     manifest.declarative_net_request.rule_resources = manifest.declarative_net_request.rule_resources
-      .filter((item) => !SAFARI_SKIPPED_RULESETS.includes(item.id));
+      .filter((item) => !SAFARI_SKIPPED_RULESETS.includes(item.id.replace(/_\d+$/, '')));
     return manifest;
   }
   throw new Error(`Destino desconocido: ${target}`);
@@ -47,7 +47,7 @@ function build(target, outDir) {
   cpSync(source, outDir, {
     recursive: true,
     filter: (path) => !path.endsWith('manifest.base.json')
-      && !(target === 'safari' && SAFARI_SKIPPED_RULESETS.some((id) => path.endsWith(`${id}.json`))),
+      && !(target === 'safari' && SAFARI_SKIPPED_RULESETS.some((id) => new RegExp(`[\\\\/]${id}(_\\d+)?\\.json$`).test(path))),
   });
   writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifestFor(target), null, 2)}\n`);
 }

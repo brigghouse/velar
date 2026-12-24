@@ -61,9 +61,12 @@ for (const target of ['chromium', 'firefox', 'safari']) {
 
 test('Safari no lleva la lista grande y las demás variantes sí', () => {
   const ids = (target) => manifestFor(target).declarative_net_request.rule_resources.map((item) => item.id);
-  assert.ok(ids('chromium').includes('cloaked'));
-  assert.ok(ids('firefox').includes('cloaked'));
-  assert.ok(!ids('safari').includes('cloaked'));
+  const hasCloaked = (target) => ids(target).some((id) => id.startsWith('cloaked'));
+  assert.ok(hasCloaked('chromium'));
+  assert.ok(hasCloaked('firefox'));
+  assert.ok(!hasCloaked('safari'));
+  // Las tiendas rechazan archivos de más de 5 MB.
+  for (const path of files) assert.ok(statSync(path).size < 4.5 * 1024 * 1024, `${relative(root, path)} es demasiado grande`);
   for (const id of ids('chromium')) {
     assert.ok(statSync(join(extension, 'rules', `${id}.json`)).size > 0, `falta rules/${id}.json`);
   }
@@ -153,7 +156,10 @@ test('las reglas solo bloquean, limpian la dirección o añaden la cabecera GPC'
     'trackers.json': ['block'], 'ads.json': ['block'], 'cloaked.json': ['block'], 'annoyances.json': ['block'], 'social.json': ['block'],
     'danger.json': ['block'], 'https.json': ['upgradeScheme', 'allow'], 'params.json': ['redirect'], 'gpc.json': ['modifyHeaders'],
   };
-  for (const [name, actions] of Object.entries(allowed)) {
+  const present = readdirSync(join(extension, 'rules'));
+  assert.deepEqual(present.map((name) => name.replace(/_\d+\.json$/, '.json')).filter((name, i, all) => all.indexOf(name) === i).sort(), Object.keys(allowed).sort());
+  for (const name of present) {
+    const actions = allowed[name.replace(/_\d+\.json$/, '.json')];
     const rules = JSON.parse(readFileSync(join(extension, 'rules', name), 'utf8'));
     assert.ok(rules.length > 0);
     for (const rule of rules) {

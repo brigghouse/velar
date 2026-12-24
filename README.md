@@ -6,6 +6,8 @@ Sin servidores, sin cuentas, sin telemetría y sin versión de pago.
 
 *[English summary below](#in-english).*
 
+![Revisión de Velar: lo expuesto aparece marcado en amarillo](docs/capturas/1-revision.png)
+
 ## Qué hace
 
 1. **Revisa.** Comprueba los ajustes de privacidad del navegador y qué protecciones tienes activas.
@@ -86,6 +88,7 @@ La extensión no tiene dependencias en tiempo de ejecución ni paso de empaqueta
 - [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): cómo está hecha.
 - [docs/SEGURIDAD.md](docs/SEGURIDAD.md): amenazas, garantías y cómo se comprueban.
 - [docs/PUBLICAR.md](docs/PUBLICAR.md): pasos y costes para llegar a las tiendas.
+- [docs/HOJA-DE-RUTA.md](docs/HOJA-DE-RUTA.md): qué está hecho y qué viene.
 - [CONTRIBUTING.md](CONTRIBUTING.md): cómo colaborar.
 
 ## Licencia

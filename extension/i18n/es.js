@@ -82,7 +82,7 @@ export default {
     reportProtected: 'Protegido',
     reportPending: 'Por arreglar',
     reportExtraOn: 'Extra activado',
-    domainsBlocked: '{count} dominios en las listas de esta versión.',
+    domainsBlocked: '{count} dominios en esta versión',
     version: 'Versión',
   },
   exposure: {

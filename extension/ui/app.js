@@ -7,6 +7,7 @@ import { computeScore } from '../core/score.js';
 import { loadState, saveState } from '../core/store.js';
 import { normalizeHost, MAX_EXCEPTIONS } from '../core/hosts.js';
 import { PLAN, PLAN_AREAS, planProgress } from '../core/plan.js';
+import STATS from '../core/stats.js';
 import { el, externalLink } from './dom.js';
 import { collectExposure, summarizeExposure } from './exposure.js';
 import es from '../i18n/es.js';
@@ -187,9 +188,11 @@ function itemView(result) {
   ),
   result.needsHost ? el('p', { class: 'item-help', text: t('hostNote') }) : null);
 
-  const stateText = result.mayBreak && !result.ok
-    ? `${statusLabel(status)}. ${t('mayBreak')}.`
-    : statusLabel(status);
+  const parts = [statusLabel(status)];
+  if (result.mayBreak && !result.ok) parts.push(t('mayBreak'));
+  const listed = STATS[checkById(result.id).ruleset];
+  if (listed) parts.push(t('domainsBlocked', { count: listed.toLocaleString(pickLanguage()) }));
+  const stateText = parts.map((part) => part.replace(/\.$/, '')).join('. ') + '.';
   return el('article', { class: 'item', dataset: { id: result.id, status } },
     el('span', { class: 'box', 'aria-hidden': 'true', text: result.ok ? '\u2713' : '' }),
     el('div', {},

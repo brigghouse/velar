@@ -1,7 +1,7 @@
 // Convierte las listas de EasyList y EasyPrivacy en reglas declarativas.
 // Solo acepta reglas de dominio puro ("||dominio^" con opciones simples).
 // No hace peticiones de red: lee las copias guardadas en lists/upstream.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { DOMAIN_RULESETS, LIST_RULESETS, SOURCES } from './sources.mjs';
@@ -191,12 +191,22 @@ export function buildAll(reader = read) {
   for (const ruleset of LIST_RULESETS) {
     const sources = SOURCES.filter((source) => source.ruleset === ruleset);
     const texts = sources.map((source) => reader(source.file));
-    if (DOMAIN_RULESETS[ruleset]) {
-      out[ruleset] = buildDomainRuleset(texts, DOMAIN_RULESETS[ruleset]);
+    const count = (rules) => rules.reduce((n, rule) => n + rule.condition.requestDomains.length, 0);
+    const options = DOMAIN_RULESETS[ruleset];
+    if (options?.chunk) {
+      const [all] = buildDomainRuleset(texts, options);
+      const domains = all.condition.requestDomains;
+      for (let start = 0, part = 1; start < domains.length; start += options.chunk, part += 1) {
+        out[`${ruleset}_${part}`] = [{ ...all, condition: { ...all.condition, requestDomains: domains.slice(start, start + options.chunk) } }];
+      }
+      stats[ruleset] = domains.length;
+    } else if (options) {
+      out[ruleset] = buildDomainRuleset(texts, options);
+      stats[ruleset] = count(out[ruleset]);
     } else {
       out[ruleset] = buildRuleset(texts).rules;
+      stats[ruleset] = count(out[ruleset]);
     }
-    stats[ruleset] = out[ruleset].reduce((n, rule) => n + rule.condition.requestDomains.length, 0);
   }
   out.params = buildParamsRuleset();
   out.gpc = buildGpcRuleset();
@@ -204,9 +214,15 @@ export function buildAll(reader = read) {
   return { rulesets: out, stats };
 }
 
+// Recuento de dominios por lista, para enseñarlo en la interfaz.
+export function statsModule(stats) {
+  return `// Generado por tools/build-rules.mjs. No editar a mano.\nexport default Object.freeze(${JSON.stringify(stats)});\n`;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { rulesets, stats } = buildAll();
+  for (const old of readdirSync(join(root, 'extension', 'rules'))) rmSync(join(root, 'extension', 'rules', old));
   for (const [name, rules] of Object.entries(rulesets)) write(`${name}.json`, rules);
-  writeFileSync(join(root, 'extension', 'rules', 'stats.json'), `${JSON.stringify(stats)}\n`);
+  writeFileSync(join(root, 'extension', 'core', 'stats.js'), statsModule(stats));
   for (const [name, count] of Object.entries(stats)) console.log(`${name}: ${count} dominios`);
 }

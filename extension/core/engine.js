@@ -31,6 +31,11 @@ function shippedRulesets() {
   }
 }
 
+// Una lista grande puede ir repartida en varios archivos: «cloaked_1», «cloaked_2»...
+export function rulesetIds(check, shipped = shippedRulesets()) {
+  return shipped.filter((id) => id === check.ruleset || id.startsWith(`${check.ruleset}_`));
+}
+
 async function enabledRulesets() {
   if (!hasRulesApi()) return [];
   try {
@@ -47,8 +52,10 @@ export async function evaluate(check, context = {}) {
     available: false, ok: false, mine: false, canFix: false, canUndo: false, locked: false,
   };
   if (check.kind === 'ruleset') {
-    if (!hasRulesApi() || !shippedRulesets().includes(check.ruleset)) return base;
-    const enabled = (context.rulesets ?? (await enabledRulesets())).includes(check.ruleset);
+    const ids = rulesetIds(check);
+    if (!hasRulesApi() || ids.length === 0) return base;
+    const active = context.rulesets ?? (await enabledRulesets());
+    const enabled = ids.every((id) => active.includes(id));
     const granted = check.needsHost ? (context.hostGranted ?? (await hostAccessGranted())) : true;
     const ok = enabled && granted;
     return { ...base, available: true, ok, mine: enabled, canFix: !ok, canUndo: enabled };
@@ -87,7 +94,7 @@ export async function fix(id) {
   if (!check) throw new Error('unknown-check');
   if (check.kind === 'ruleset') {
     if (check.needsHost && !(await hostAccessGranted())) throw new Error('host-permission');
-    await api.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: [check.ruleset] });
+    await api.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: rulesetIds(check) });
     return evaluate(check);
   }
   const setting = settingOf(check);
@@ -105,7 +112,7 @@ export async function undo(id) {
   const check = checkById(id);
   if (!check) throw new Error('unknown-check');
   if (check.kind === 'ruleset') {
-    await api.declarativeNetRequest.updateEnabledRulesets({ disableRulesetIds: [check.ruleset] });
+    await api.declarativeNetRequest.updateEnabledRulesets({ disableRulesetIds: rulesetIds(check) });
     await releaseHostAccessIfUnused();
     return evaluate(check);
   }
@@ -122,7 +129,7 @@ export async function undo(id) {
 // Si ya no queda ninguna protección que lo necesite, se devuelve el permiso.
 async function releaseHostAccessIfUnused() {
   const enabled = await enabledRulesets();
-  const stillNeeded = CHECKS.some((c) => c.needsHost && enabled.includes(c.ruleset));
+  const stillNeeded = CHECKS.some((c) => c.needsHost && rulesetIds(c).some((id) => enabled.includes(id)));
   if (stillNeeded) return;
   try {
     await api.permissions.remove(ALL_URLS);

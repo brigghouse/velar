@@ -36,7 +36,8 @@ export const SOURCES = [
 //  cloaked: subdominios propios de la web que en realidad apuntan a un rastreador. Nunca la página.
 //  danger: dominios con malware o suplantación. Se bloquea también la página entera.
 export const DOMAIN_RULESETS = {
-  cloaked: { mainFrame: false },
+  // Se reparte en varios archivos: las tiendas no aceptan archivos de más de unos megas.
+  cloaked: { mainFrame: false, chunk: 110000 },
   danger: { mainFrame: true },
 };
 
