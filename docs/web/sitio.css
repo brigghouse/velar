@@ -1,0 +1,85 @@
+/* Página del proyecto. Misma idea visual que la extensión: una hoja de revisión en papel. */
+@font-face {
+  font-family: "Archivo";
+  src: url("archivo-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --paper: #e9edf5; --sheet: #ffffff; --ink: #131f45; --pencil: #56607f; --rule: #c9d0e0;
+  --stamp: #2238c9; --stamp-ink: #ffffff; --marker: #ffd84d; --marker-ink: #131f45;
+  --type: "Archivo", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #090d20; --sheet: #10173a; --ink: #e9edfc; --pencil: #a2acd0; --rule: #2b3566; --stamp: #93a5ff; --stamp-ink: #0a1030; }
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; color: var(--ink); font: 400 17px/1.55 var(--type); -webkit-text-size-adjust: 100%; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+a { color: var(--stamp); text-underline-offset: 3px; }
+a:focus-visible { outline: 2.5px solid var(--stamp); outline-offset: 3px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 24px/1 var(--type); font-stretch: 68%; color: var(--ink); text-decoration: none; }
+.brand img { width: 34px; height: 34px; }
+.top nav { display: flex; gap: 20px; font-weight: 600; font-size: 15px; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 48px; align-items: start; padding: 36px 0 64px; }
+.hero h1 { font: 800 clamp(40px, 6.4vw, 72px)/0.98 var(--type); font-stretch: 66%; letter-spacing: -0.015em; text-wrap: balance; }
+.hero .lead { margin-top: 20px; max-width: 46ch; font-size: 19px; color: var(--pencil); }
+.hero .facts { margin-top: 26px; padding: 0; list-style: none; display: grid; gap: 8px; font-weight: 600; }
+.hero .facts li { padding-left: 26px; position: relative; }
+.hero .facts li::before { content: "\2713"; position: absolute; left: 0; top: 4px; width: 17px; height: 17px; display: grid; place-items: center; background: var(--stamp); color: var(--stamp-ink); font: 800 12px/1 var(--type); }
+.actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+.btn { display: inline-block; padding: 12px 20px; background: var(--stamp); color: var(--stamp-ink); font-weight: 700; text-decoration: none; border-radius: 3px; }
+.note { font-size: 14px; color: var(--pencil); }
+
+/* La hoja: lo mismo que enseña la extensión, antes de arreglar nada. */
+.sheet { background: var(--sheet); padding: 22px 22px 8px; border-top: 6px solid var(--ink); }
+.sheet h2 { font: 800 26px/1.05 var(--type); font-stretch: 68%; }
+.tally { display: flex; gap: 4px; margin: 12px 0 8px; padding: 0; list-style: none; }
+.tally li { flex: 1; height: 12px; border: 1.5px solid var(--ink); background: var(--marker); }
+.tally li.ok { background: var(--stamp); border-color: var(--stamp); }
+.sheet .caption { font-weight: 600; font-size: 14px; }
+.rows { margin: 14px 0 0; padding: 0; list-style: none; border-top: 1.5px solid var(--ink); }
+.rows li { display: grid; grid-template-columns: 20px 1fr; column-gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.rows li:last-child { border-bottom: 0; }
+.box { width: 18px; height: 18px; margin-top: 3px; border: 1.5px solid var(--ink); display: grid; place-items: center; font: 800 13px/1 var(--type); color: var(--stamp-ink); }
+.rows .done .box { background: var(--stamp); border-color: var(--stamp); }
+.rows strong { font-weight: 700; }
+.rows .pending strong { background: var(--marker); color: var(--marker-ink); padding: 0 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.rows span { display: block; font-size: 14px; color: var(--pencil); }
+
+section { padding: 56px 0; border-top: 1.5px solid var(--ink); }
+section > h2 { font: 800 clamp(28px, 4vw, 40px)/1.05 var(--type); font-stretch: 68%; max-width: 22ch; text-wrap: balance; }
+section > .intro { margin-top: 12px; max-width: 62ch; color: var(--pencil); }
+.cols { margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 36px; }
+.cols h3 { font: 800 19px/1.2 var(--type); font-stretch: 72%; }
+.cols p { margin-top: 6px; font-size: 16px; color: var(--pencil); }
+.plain { margin-top: 22px; padding-left: 20px; max-width: 68ch; display: grid; gap: 10px; }
+table { margin-top: 26px; width: 100%; border-collapse: collapse; font-size: 16px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px 11px 0; border-bottom: 1px solid var(--rule); }
+thead th { font-weight: 700; border-bottom: 1.5px solid var(--ink); }
+tbody th { font-weight: 600; width: 34%; }
+td.us { font-weight: 700; }
+.shot { margin-top: 28px; display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+pre { margin: 18px 0 0; padding: 14px 16px; background: var(--sheet); border-left: 4px solid var(--ink); overflow-x: auto; font: 500 14px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+footer { padding: 28px 0 48px; border-top: 1.5px solid var(--ink); font-size: 14px; color: var(--pencil); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; gap: 32px; padding-bottom: 44px; }
+  .cols { grid-template-columns: 1fr; }
+  section { padding: 40px 0; }
+  .top nav { gap: 14px; }
+  table, thead, tbody, tr, th, td { display: block; }
+  thead { display: none; }
+  tbody th { width: auto; border-bottom: 0; padding-bottom: 0; }
+  td { padding-top: 2px; }
+  td.us::before { content: "Velar: "; }
+  td.them { color: var(--pencil); border-bottom: 1px solid var(--rule); }
+  td.us { border-bottom: 0; }
+}

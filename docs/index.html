@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Velar: revisor de privacidad gratuito y de código abierto</title>
+  <meta name="description" content="Velar revisa qué deja ver tu navegador, te lo explica sin tecnicismos y lo arregla con un clic. Gratis, de código abierto y sin enviar ningún dato.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="web/icono.png">
+  <link rel="stylesheet" href="web/sitio.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./"><img src="web/icono.png" alt="">Velar</a>
+      <nav>
+        <a href="https://github.com/brigghouse/velar">Código</a>
+        <a href="en.html" lang="en">English</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <div>
+          <h1>Tu navegador cuenta más de lo que crees</h1>
+          <p class="lead">Velar revisa lo que tu navegador deja ver, te explica cada punto sin tecnicismos y lo arregla con un clic. No cambia nada hasta que tú lo pidas, y todo se puede deshacer.</p>
+          <ul class="facts">
+            <li>Gratis para todo el mundo, sin versión de pago</li>
+            <li>No envía ningún dato: no tiene servidores ni cuentas</li>
+            <li>Código abierto, con licencia GPL</li>
+          </ul>
+          <div class="actions">
+            <a class="btn" href="#instalar">Cómo probarla</a>
+            <span class="note">Todavía no está en las tiendas.</span>
+          </div>
+        </div>
+
+        <div class="sheet" aria-label="Ejemplo de revisión">
+          <h2>Muy expuesto</h2>
+          <ul class="tally" aria-hidden="true">
+            <li class="ok"></li><li class="ok"></li><li></li><li></li><li></li><li></li><li></li><li></li>
+          </ul>
+          <p class="caption">2 de 8 protecciones recomendadas activas</p>
+          <ul class="rows">
+            <li class="pending"><span class="box" aria-hidden="true"></span><div><strong>Rastreadores de terceros</strong><span>Empresas que te siguen de una página a otra.</span></div></li>
+            <li class="pending"><span class="box" aria-hidden="true"></span><div><strong>Cookies de terceros</strong><span>La misma empresa te reconoce en webs distintas.</span></div></li>
+            <li class="pending"><span class="box" aria-hidden="true"></span><div><strong>Fuga de IP por videollamadas</strong><span>Una web puede ver tu dirección aunque uses una VPN.</span></div></li>
+            <li class="pending"><span class="box" aria-hidden="true"></span><div><strong>Temas de anuncios</strong><span>Chrome deduce tus intereses y los comparte.</span></div></li>
+            <li class="done"><span class="box" aria-hidden="true">&#10003;</span><div><strong>Avisos al pulsar enlaces</strong><span>Protegido.</span></div></li>
+          </ul>
+        </div>
+      </div>
+
+      <section>
+        <h2>Qué hace</h2>
+        <div class="cols">
+          <div><h3>Revisa y explica</h3><p>Repasa los ajustes de privacidad del navegador y dice de cada uno qué pasa, quién lo ve, qué cambia si lo arreglas y qué puede fallar.</p></div>
+          <div><h3>Arregla con un clic</h3><p>Cada punto por separado, todo lo recomendado a la vez o el modo estricto. Te avisa si una actualización revierte un ajuste.</p></div>
+          <div><h3>Bloquea sin mirar</h3><p>Más de 400.000 dominios de seguimiento, anuncios, rastreadores disfrazados y webs con malware. El navegador aplica la lista por su cuenta: Velar no ve qué páginas visitas.</p></div>
+          <div><h3>Enseña qué ve una web</h3><p>Una prueba local con los datos de tu equipo que cualquier página puede leer sin pedir permiso.</p></div>
+          <div><h3>Plan de privacidad</h3><p>23 pasos que ninguna extensión puede dar por ti: contraseñas, cuentas, móvil, red y datos personales.</p></div>
+          <div><h3>Cinco idiomas</h3><p>Español, inglés, francés, italiano y portugués. En Chrome, Brave, Edge, Firefox y Safari, también en iPhone.</p></div>
+        </div>
+        <img class="shot" src="capturas/1-revision.png" alt="La página de revisión de Velar, con las protecciones pendientes marcadas en amarillo" width="1280" height="800" loading="lazy">
+      </section>
+
+      <section>
+        <h2>De qué no te protege</h2>
+        <p class="intro">Velar reduce mucho el rastreo comercial. No promete anonimato, y lo dice dentro de la propia extensión.</p>
+        <ul class="plain">
+          <li>No oculta tu dirección IP. Para eso hace falta una VPN de confianza o Tor.</li>
+          <li>No te protege de una vigilancia dirigida ni de un gobierno. Para eso está Tor Browser.</li>
+          <li>No evita la huella digital del navegador. Para eso sirven Brave, Mullvad Browser o Tor Browser.</li>
+          <li>No bloquea el seguimiento que hace la propia web que visitas.</li>
+          <li>Las listas viajan dentro de cada versión: los rastreadores nuevos se bloquean al actualizar.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>En qué se diferencia</h2>
+        <table>
+          <thead><tr><th></th><th>Velar</th><th>Lo habitual en otras extensiones</th></tr></thead>
+          <tbody>
+            <tr><th>Acceso a tus páginas al instalar</th><td class="us">Ninguno</td><td class="them">Leer y modificar todos tus datos en todos los sitios web</td></tr>
+            <tr><th>Código inyectado en las webs</th><td class="us">Ninguno</td><td class="them">Scripts en todas las páginas</td></tr>
+            <tr><th>Peticiones de red propias</th><td class="us">Ninguna, y el navegador lo impide</td><td class="them">Actualizaciones de listas, estadísticas o ambas</td></tr>
+            <tr><th>Cambios al instalar</th><td class="us">Ninguno hasta que tú lo pidas</td><td class="them">Activación automática</td></tr>
+            <tr><th>Explicación de cada punto</th><td class="us">Sí, en cinco idiomas</td><td class="them">Rara vez</td></tr>
+          </tbody>
+        </table>
+        <p class="intro">El análisis completo, con los permisos de cada competidor, está en <a href="https://github.com/brigghouse/velar/blob/main/docs/COMPETENCIA.md">el repositorio</a>.</p>
+      </section>
+
+      <section>
+        <h2>No te fíes: compruébalo</h2>
+        <p class="intro">Cada cambio pasa pruebas automáticas en navegadores reales antes de entrar. Cualquiera puede repetirlas.</p>
+        <ul class="plain">
+          <li>Chromium: 22 pasos, entre ellos que la extensión no hace ninguna petición externa y que el navegador se lo impediría.</li>
+          <li>Firefox: 6 pasos en un Firefox real, con una petición a un rastreador que se corta.</li>
+          <li>Safari en iPhone: la extensión activada en un iPhone simulado con iOS 18. En iOS 26 la prueba aún no pasa.</li>
+          <li>El modelo de amenazas y lo que queda sin cubrir está en <a href="https://github.com/brigghouse/velar/blob/main/docs/SEGURIDAD.md">SEGURIDAD.md</a>.</li>
+        </ul>
+        <img class="shot" src="capturas/5-safari-iphone.png" alt="Velar dentro de Safari en un iPhone simulado: la página de prueba pasa de rastreador permitido a rastreador bloqueado" width="1630" height="866" loading="lazy">
+      </section>
+
+      <section id="instalar">
+        <h2>Cómo probarla</h2>
+        <p class="intro">Todavía no está en las tiendas. Hace falta Node 22 o superior, sin instalar nada más.</p>
+        <pre>git clone https://github.com/brigghouse/velar
+cd velar
+node tools/build.mjs</pre>
+        <ol class="plain">
+          <li>En Chrome, Brave o Edge: abre <code>chrome://extensions</code>, activa «Modo de desarrollador», pulsa «Cargar descomprimida» y elige la carpeta <code>dist/chromium</code>.</li>
+          <li>En Firefox: abre <code>about:debugging</code>, «Este Firefox», «Cargar complemento temporal» y elige <code>dist/firefox/manifest.json</code>.</li>
+          <li>En iPhone: los pasos están en <a href="https://github.com/brigghouse/velar/blob/main/docs/IOS.md">IOS.md</a>.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer>
+      <span>Velar es software libre con licencia GPL-3.0 o posterior.</span>
+      <span>Esta página no usa cookies, analítica ni recursos de terceros.</span>
+    </footer>
+  </div>
+</body>
+</html>

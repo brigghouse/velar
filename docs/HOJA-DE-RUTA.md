@@ -26,6 +26,7 @@ Cada ciclo tiene tres partes: planificar, construir con pruebas y comprobar en u
 
 ### 0.3.1
 - Prueba en un Firefox real en cada cambio. Encontró y corrigió un conflicto entre dos ajustes de Firefox.
+- Página web del proyecto en `docs/`, en español e inglés, sin scripts ni recursos de terceros. Falta activarla en GitHub Pages.
 
 ## Siguiente ciclo
 
@@ -34,7 +35,6 @@ Cada ciclo tiene tres partes: planificar, construir con pruebas y comprobar en u
 | 1 | Que la prueba de Safari pase también en iOS 26 y repetirla en un iPhone real | En iOS 18 ya pasa; en iOS 26 falla la automatización | Flujo «Prueba en Safari» en verde en las dos versiones |
 | 3 | Flujo de TestFlight | Para que cualquiera pueda probar la app | Compilación firmada subida desde GitHub |
 | 4 | App de iPhone en los cinco idiomas | La extensión ya los tiene | Capturas del simulador en cada idioma |
-| 5 | Página web del proyecto | Para explicar Velar sin tener que entrar en GitHub | GitHub Pages, sin analítica |
 | 6 | Compilaciones reproducibles con suma publicada | Para comprobar que la tienda sirve el mismo código | Suma SHA-256 de cada paquete en la versión |
 
 ## Ideas en estudio

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Velar: a free, open source privacy checkup</title>
+  <meta name="description" content="Velar checks what your browser gives away, explains it in plain language and fixes it in one click. Free, open source and sends no data anywhere.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="web/icono.png">
+  <link rel="stylesheet" href="web/sitio.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="en.html"><img src="web/icono.png" alt="">Velar</a>
+      <nav>
+        <a href="https://github.com/brigghouse/velar">Source</a>
+        <a href="./" lang="es">Español</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <div>
+          <h1>Your browser says more about you than you think</h1>
+          <p class="lead">Velar checks what your browser gives away, explains each point in plain language and fixes it in one click. It changes nothing until you ask, and everything can be undone.</p>
+          <ul class="facts">
+            <li>Free for everyone, with no paid version</li>
+            <li>Sends no data: it has no servers and no accounts</li>
+            <li>Open source under the GPL</li>
+          </ul>
+          <div class="actions">
+            <a class="btn" href="#install">How to try it</a>
+            <span class="note">Not in the stores yet.</span>
+          </div>
+        </div>
+
+        <div class="sheet" aria-label="Sample checkup">
+          <h2>Very exposed</h2>
+          <ul class="tally" aria-hidden="true">
+            <li class="ok"></li><li class="ok"></li><li></li><li></li><li></li><li></li><li></li><li></li>
+          </ul>
+          <p class="caption">2 of 8 recommended protections on</p>
+          <ul class="rows">
+            <li class="pending"><span class="box" aria-hidden="true"></span><div><strong>Third party trackers</strong><span>Companies that follow you from page to page.</span></div></li>
+            <li class="pending"><span class="box" aria-hidden="true"></span><div><strong>Third party cookies</strong><span>The same company recognises you on different sites.</span></div></li>
+            <li class="pending"><span class="box" aria-hidden="true"></span><div><strong>IP leak through video calls</strong><span>A site can see your address even behind a VPN.</span></div></li>
+            <li class="pending"><span class="box" aria-hidden="true"></span><div><strong>Ad topics</strong><span>Chrome infers your interests and shares them.</span></div></li>
+            <li class="done"><span class="box" aria-hidden="true">&#10003;</span><div><strong>Link click pings</strong><span>Protected.</span></div></li>
+          </ul>
+        </div>
+      </div>
+
+      <section>
+        <h2>What it does</h2>
+        <div class="cols">
+          <div><h3>Checks and explains</h3><p>Goes through the browser privacy settings and says, for each one, what happens, who sees it, what changes if you fix it and what might break.</p></div>
+          <div><h3>Fixes in one click</h3><p>One point at a time, everything recommended at once, or strict mode. It warns you if an update reverts a setting.</p></div>
+          <div><h3>Blocks without looking</h3><p>More than 400,000 tracking, advertising, disguised tracker and malware domains. The browser applies the list by itself: Velar does not see which pages you visit.</p></div>
+          <div><h3>Shows what a site sees</h3><p>A local test of the facts about your device that any page can read without asking.</p></div>
+          <div><h3>Privacy plan</h3><p>23 steps no extension can take for you: passwords, accounts, phone, network and personal data.</p></div>
+          <div><h3>Five languages</h3><p>Spanish, English, French, Italian and Portuguese. On Chrome, Brave, Edge, Firefox and Safari, iPhone included.</p></div>
+        </div>
+        <img class="shot" src="capturas/1-revision.png" alt="The Velar checkup page, shown in Spanish, with pending protections highlighted in yellow" width="1280" height="800" loading="lazy">
+      </section>
+
+      <section>
+        <h2>What it does not protect you from</h2>
+        <p class="intro">Velar cuts commercial tracking a great deal. It does not promise anonymity, and it says so inside the extension itself.</p>
+        <ul class="plain">
+          <li>It does not hide your IP address. That needs a trustworthy VPN or Tor.</li>
+          <li>It does not protect you from targeted surveillance or from a government. Use Tor Browser for that.</li>
+          <li>It does not prevent browser fingerprinting. Brave, Mullvad Browser or Tor Browser do that.</li>
+          <li>It does not block tracking done by the site you are visiting.</li>
+          <li>Lists ship inside each version: new trackers are blocked when you update.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>How it differs</h2>
+        <table>
+          <thead><tr><th></th><th>Velar</th><th>Common in other extensions</th></tr></thead>
+          <tbody>
+            <tr><th>Access to your pages on install</th><td class="us">None</td><td class="them">Read and change all your data on all websites</td></tr>
+            <tr><th>Code injected into sites</th><td class="us">None</td><td class="them">Scripts on every page</td></tr>
+            <tr><th>Network requests of its own</th><td class="us">None, and the browser prevents them</td><td class="them">List updates, statistics or both</td></tr>
+            <tr><th>Changes on install</th><td class="us">None until you ask</td><td class="them">Automatic activation</td></tr>
+            <tr><th>Explanation of each point</th><td class="us">Yes, in five languages</td><td class="them">Rarely</td></tr>
+          </tbody>
+        </table>
+        <p class="intro">The full analysis, with each competitor's permissions, is in <a href="https://github.com/brigghouse/velar/blob/main/docs/COMPETENCIA.md">the repository</a> (in Spanish).</p>
+      </section>
+
+      <section>
+        <h2>Do not trust it: check it</h2>
+        <p class="intro">Every change passes automated tests in real browsers before it lands. Anyone can run them again.</p>
+        <ul class="plain">
+          <li>Chromium: 22 steps, including that the extension makes no external request and that the browser would stop it.</li>
+          <li>Firefox: 6 steps in a real Firefox, with a request to a tracker that gets cut.</li>
+          <li>Safari on iPhone: the extension turned on in a simulated iPhone running iOS 18. On iOS 26 the test does not pass yet.</li>
+          <li>The threat model, and what remains uncovered, is in <a href="https://github.com/brigghouse/velar/blob/main/docs/SEGURIDAD.md">SEGURIDAD.md</a> (in Spanish).</li>
+        </ul>
+        <img class="shot" src="capturas/5-safari-iphone.png" alt="Velar inside Safari on a simulated iPhone: the test page goes from tracker allowed to tracker blocked" width="1630" height="866" loading="lazy">
+      </section>
+
+      <section id="install">
+        <h2>How to try it</h2>
+        <p class="intro">It is not in the stores yet. You need Node 22 or later and nothing else.</p>
+        <pre>git clone https://github.com/brigghouse/velar
+cd velar
+node tools/build.mjs</pre>
+        <ol class="plain">
+          <li>Chrome, Brave or Edge: open <code>chrome://extensions</code>, turn on “Developer mode”, press “Load unpacked” and pick the <code>dist/chromium</code> folder.</li>
+          <li>Firefox: open <code>about:debugging</code>, “This Firefox”, “Load Temporary Add-on” and pick <code>dist/firefox/manifest.json</code>.</li>
+          <li>iPhone: the steps are in <a href="https://github.com/brigghouse/velar/blob/main/docs/IOS.md">IOS.md</a> (in Spanish).</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer>
+      <span>Velar is free software under the GPL-3.0 or later.</span>
+      <span>This page uses no cookies, analytics or third party resources.</span>
+    </footer>
+  </div>
+</body>
+</html>
