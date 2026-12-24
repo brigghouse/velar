@@ -28,6 +28,10 @@ Cada ciclo tiene tres partes: planificar, construir con pruebas y comprobar en u
 - Prueba en un Firefox real en cada cambio. Encontró y corrigió un conflicto entre dos ajustes de Firefox.
 - Página web del proyecto en `docs/`, en español e inglés, sin scripts ni recursos de terceros. Falta activarla en GitHub Pages.
 
+### 0.3.2
+- Paquetes reproducibles con suma SHA-256.
+- Texto de límites corregido en los cinco idiomas.
+
 ## Siguiente ciclo
 
 | Prioridad | Qué | Por qué | Cómo se comprueba |
@@ -35,7 +39,6 @@ Cada ciclo tiene tres partes: planificar, construir con pruebas y comprobar en u
 | 1 | Repetir la prueba de Safari en un iPhone real | En el simulador pasa en iOS 18 y 26 | Capturas en un iPhone 13 |
 | 3 | Flujo de TestFlight | Para que cualquiera pueda probar la app | Compilación firmada subida desde GitHub |
 | 4 | App de iPhone en los cinco idiomas | La extensión ya los tiene | Capturas del simulador en cada idioma |
-| 6 | Compilaciones reproducibles con suma publicada | Para comprobar que la tienda sirve el mismo código | Suma SHA-256 de cada paquete en la versión |
 
 ## Ideas en estudio
 

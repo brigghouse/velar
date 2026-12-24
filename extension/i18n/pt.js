@@ -54,7 +54,7 @@ export default {
       'Não esconde o seu endereço IP. O seu provedor de internet e os sites que você visita continuam vendo. Para isso é preciso uma VPN de confiança ou o Tor.',
       'Não torna você anônimo diante de um governo ou de alguém que vigia você de forma dirigida. Para isso use o Tor Browser.',
       'Não impede que reconheçam você pela impressão digital do navegador. Para isso servem o Brave, o Mullvad Browser ou o Tor Browser. O Velar não altera a impressão de propósito: fazer isso a partir de uma extensão torna você mais reconhecível.',
-      'Não bloqueia o rastreamento feito pelo próprio site que você visita nem todo o que se disfarça de domínio do site.',
+      'Não bloqueia o rastreamento feito pelo próprio site que você visita. Do que se disfarça de domínio do site, só corta os endereços conhecidos da sua lista.',
       'Não protege o que você mesmo entrega ao entrar em uma conta ou preencher formulários.',
       'As listas de rastreadores vêm dentro de cada versão. Os rastreadores novos são bloqueados quando você atualiza o Velar.',
     ],

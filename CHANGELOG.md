@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.3.2 (25 de diciembre de 2026)
+
+- Paquetes reproducibles: `node tools/package.mjs` genera los tres zip con los archivos ordenados y fecha fija, y escribe `dist/SHA256SUMS`. Con el mismo código y la misma versión de Node salen exactamente los mismos bytes, así que cualquiera puede comprobar que un paquete publicado sale de este repositorio. Una prueba compila dos veces y compara.
+- Corregido el texto «De qué no te protege»: decía que Velar no bloquea el seguimiento disfrazado de dominio propio. Ahora dice lo que hace de verdad: solo corta las direcciones conocidas de su lista.
+- La app de iPhone recibe el plan de privacidad en los cinco idiomas. La guía de ajustes sigue en español e inglés hasta tener los nombres reales de los ajustes de iOS en cada idioma.
+- Flujo manual «Nombres de los ajustes de iOS», que los recoge del propio simulador en cada idioma.
+
 ## 0.3.1 (24 de diciembre de 2026)
 
 - Corregido en Firefox: se retira la protección extra «Aislar cada web». Firefox no permite activarla junto con el aislamiento de cookies que Velar ya recomienda, así que daba error y dejaba el modo estricto a medias. El aislamiento de cookies recomendado ya separa los datos de cada web.

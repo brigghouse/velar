@@ -180,3 +180,47 @@ test('las reglas solo bloquean, limpian la dirección o añaden la cabecera GPC'
     }
   }
 });
+
+test('los paquetes son reproducibles: dos compilaciones dan los mismos bytes y un zip válido', async () => {
+  const { mkdtempSync, utimesSync, readdirSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { createHash } = await import('node:crypto');
+  const { inflateRawSync } = await import('node:zlib');
+  const { buildAll, TARGETS } = await import('../../tools/build.mjs');
+  const { packageAll, zipDirectory } = await import('../../tools/package.mjs');
+  const first = mkdtempSync(join(tmpdir(), 'velar-paquete-a-'));
+  const second = mkdtempSync(join(tmpdir(), 'velar-paquete-b-'));
+  buildAll(first);
+  buildAll(second);
+  // Fechas distintas en disco no deben cambiar el resultado.
+  for (const name of readdirSync(join(second, 'chromium'))) utimesSync(join(second, 'chromium', name), 1000, 1000);
+  const sumsA = packageAll(first);
+  const sumsB = packageAll(second);
+  assert.deepEqual(sumsA, sumsB);
+  assert.equal(sumsA.length, TARGETS.length);
+  for (const line of sumsA) assert.match(line, /^[0-9a-f]{64}  velar-(chromium|firefox|safari)\.zip$/);
+
+  // El zip se puede leer: se recupera el manifiesto desde el directorio central.
+  const zip = zipDirectory(join(first, 'firefox'));
+  const end = zip.length - 22;
+  assert.equal(zip.readUInt32LE(end), 0x06054b50);
+  let cursor = zip.readUInt32LE(end + 16);
+  let manifest = null;
+  for (let index = 0; index < zip.readUInt16LE(end + 10); index += 1) {
+    assert.equal(zip.readUInt32LE(cursor), 0x02014b50);
+    const method = zip.readUInt16LE(cursor + 10);
+    const packed = zip.readUInt32LE(cursor + 20);
+    const nameLength = zip.readUInt16LE(cursor + 28);
+    const offset = zip.readUInt32LE(cursor + 42);
+    const name = zip.subarray(cursor + 46, cursor + 46 + nameLength).toString('utf8');
+    assert.ok(!name.startsWith('/') && !name.includes('..') && !name.includes('\\'), name);
+    if (name === 'manifest.json') {
+      const start = offset + 30 + zip.readUInt16LE(offset + 26) + zip.readUInt16LE(offset + 28);
+      const body = zip.subarray(start, start + packed);
+      manifest = JSON.parse((method === 8 ? inflateRawSync(body) : body).toString('utf8'));
+    }
+    cursor += 46 + nameLength;
+  }
+  assert.equal(manifest.manifest_version, 3);
+  assert.equal(createHash('sha256').update(zip).digest('hex'), sumsA.find((line) => line.endsWith('velar-firefox.zip')).slice(0, 64));
+});

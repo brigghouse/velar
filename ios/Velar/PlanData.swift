@@ -27,8 +27,8 @@ struct PlanFile: Decodable {
     let areas: [String]
     let steps: [Step]
     let links: [String: String]
-    let es: Language
-    let en: Language
+    /// Un bloque por idioma de la extensión: es, en, fr, it y pt.
+    let languages: [String: Language]
 }
 
 enum PlanStore {
@@ -40,7 +40,8 @@ enum PlanStore {
 
     static var language: PlanFile.Language? {
         guard let file else { return nil }
-        return Texts.spanish ? file.es : file.en
+        // La guía de la app está de momento en español e inglés; el plan usa el mismo idioma.
+        return file.languages[Texts.spanish ? "es" : "en"] ?? file.languages["en"]
     }
 
     /// Solo se aceptan enlaces HTTPS de la lista generada.

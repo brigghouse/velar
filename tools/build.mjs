@@ -56,8 +56,9 @@ function build(target, outDir) {
 async function writeIosPlan() {
   const { PLAN, PLAN_AREAS } = await import('../extension/core/plan.js');
   const { LINKS } = await import('../extension/ui/dom.js');
-  const { default: es } = await import('../extension/i18n/es.js');
-  const { default: en } = await import('../extension/i18n/en.js');
+  const { LANGS } = await import('../extension/core/langs.js');
+  const dicts = {};
+  for (const code of LANGS) dicts[code] = (await import(`../extension/i18n/${code}.js`)).default;
   const language = (dict) => ({
     title: dict.plan.title, intro: dict.plan.intro, how: dict.plan.how, open: dict.plan.open,
     areas: dict.plan.areas, items: dict.plan.items,
@@ -66,14 +67,19 @@ async function writeIosPlan() {
   const out = join(root, 'ios', 'Velar', 'Resources');
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'plan.json'), `${JSON.stringify({
-    areas: PLAN_AREAS, steps: PLAN, links: used, es: language(es), en: language(en),
+    areas: PLAN_AREAS, steps: PLAN, links: used,
+    languages: Object.fromEntries(LANGS.map((code) => [code, language(dicts[code])])),
   }, null, 2)}\n`);
 }
 
+export const TARGETS = Object.freeze(['chromium', 'firefox', 'safari']);
+
+export function buildAll(distDir = join(root, 'dist')) {
+  for (const target of TARGETS) build(target, join(distDir, target));
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  for (const target of ['chromium', 'firefox', 'safari']) {
-    build(target, join(root, 'dist', target));
-  }
+  buildAll();
   if (process.argv.includes('--ios')) {
     build('safari', join(root, 'ios', 'VelarExtension', 'Resources'));
     await writeIosPlan();

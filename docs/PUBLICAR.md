@@ -20,6 +20,10 @@ Orden recomendado para salir sin gastar nada: Firefox y Edge primero, después i
 4. Generar los paquetes: la integración continua los deja como artefacto `velar-extension`, con sus sumas SHA-256.
 5. Página de privacidad pública: sirve `PRIVACY.md` tal como se ve en GitHub.
 
+## Paquetes
+
+`node tools/package.mjs` deja en `dist/` los tres zip y `SHA256SUMS`. Son reproducibles: con el mismo código y la misma versión de Node (la 22) salen los mismos bytes. La integración continua los genera en cada cambio y enseña las sumas en el resumen. Antes de subir un paquete a una tienda, compara su suma con la de la integración continua.
+
 ## Firefox
 
 1. Crear cuenta en https://addons.mozilla.org/developers/.

@@ -37,9 +37,9 @@ jobs:
         run: npm run test:firefox
       - name: Empaquetar
         run: |
-          cd dist
-          for target in chromium firefox safari; do (cd "$target" && zip -qr -X "../velar-$target.zip" .); done
-          sha256sum velar-*.zip | tee SHA256SUMS
+          node tools/package.mjs
+          (cd dist && sha256sum -c SHA256SUMS)
+          cat dist/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: velar-extension

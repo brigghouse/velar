@@ -54,7 +54,7 @@ export default {
       'It does not hide your IP address. Your internet provider and the sites you visit still see it. That needs a trustworthy VPN or Tor.',
       'It does not make you anonymous to a government or to someone targeting you. Use Tor Browser for that.',
       'It does not stop sites recognising you by your browser fingerprint. Brave, Mullvad Browser or Tor Browser do that. Velar does not alter the fingerprint on purpose: doing so from an extension makes you easier to recognise.',
-      'It does not block tracking done by the site you are visiting, or tracking disguised as a first party domain.',
+      'It does not block tracking done by the site you are visiting. Of the tracking disguised as a first party domain, it only cuts the known addresses on its list.',
       'It does not protect what you hand over yourself when you sign in or fill in forms.',
       'Tracker lists ship inside each version. New trackers are blocked when you update Velar.',
     ],

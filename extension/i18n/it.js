@@ -54,7 +54,7 @@ export default {
       'Non nasconde il tuo indirizzo IP. Il tuo fornitore di internet e i siti che visiti continuano a vederlo. Per questo serve una VPN affidabile o Tor.',
       'Non ti rende anonimo di fronte a un governo o a qualcuno che ti sorveglia in modo mirato. Per questo usa Tor Browser.',
       'Non impedisce ai siti di riconoscerti dall’impronta del browser. A questo servono Brave, Mullvad Browser o Tor Browser. Velar non altera l’impronta di proposito: farlo da un’estensione ti rende più riconoscibile.',
-      'Non blocca il tracciamento fatto dal sito che stai visitando, né tutto quello che si traveste da dominio del sito.',
+      'Non blocca il tracciamento fatto dal sito che stai visitando. Di quello che si traveste da dominio del sito interrompe solo gli indirizzi noti del suo elenco.',
       'Non protegge ciò che consegni tu stesso quando accedi o compili moduli.',
       'Gli elenchi dei tracker viaggiano dentro ogni versione. I tracker nuovi vengono bloccati quando aggiorni Velar.',
     ],

@@ -88,6 +88,7 @@ npm ci                 # solo instala Playwright, para las pruebas
 npm test               # pruebas unitarias y garantías de seguridad
 npm run test:e2e       # ciclo completo en un Chromium real
 npm run test:firefox   # ciclo completo en un Firefox real
+npm run package        # zip reproducibles y dist/SHA256SUMS
 node tools/build-rules.mjs   # regenera las reglas a partir de lists/upstream
 ```
 

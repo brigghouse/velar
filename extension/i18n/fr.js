@@ -54,7 +54,7 @@ export default {
       'Il ne masque pas votre adresse IP. Votre fournisseur d’accès et les sites que vous visitez la voient toujours. Pour cela, il faut un VPN de confiance ou Tor.',
       'Il ne vous rend pas anonyme face à un gouvernement ou à quelqu’un qui vous cible. Pour cela, utilisez Tor Browser.',
       'Il n’empêche pas les sites de vous reconnaître par l’empreinte du navigateur. Brave, Mullvad Browser ou Tor Browser servent à cela. Velar ne modifie pas l’empreinte exprès : le faire depuis une extension vous rend plus reconnaissable.',
-      'Il ne bloque pas le suivi fait par le site que vous visitez, ni tout celui qui se déguise en domaine du site.',
+      'Il ne bloque pas le suivi fait par le site que vous visitez. Du suivi déguisé en domaine du site, il ne coupe que les adresses connues de sa liste.',
       'Il ne protège pas ce que vous donnez vous-même en vous connectant ou en remplissant des formulaires.',
       'Les listes de traqueurs sont incluses dans chaque version. Les nouveaux traqueurs sont bloqués quand vous mettez Velar à jour.',
     ],
