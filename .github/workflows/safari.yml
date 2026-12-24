@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: 22
       - name: Generar el proyecto
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: |
           node tools/build.mjs --ios
           command -v xcodegen >/dev/null || brew install xcodegen
@@ -47,18 +50,61 @@ jobs:
         id: prueba
         continue-on-error: true
         run: |
-          set -o pipefail
+          mkdir -p capturas
+          set +e
           xcodebuild test -project ios/Velar.xcodeproj -scheme VelarSafari \
             -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/safari.xcresult" \
+            -test-timeouts-enabled NO \
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
-            2>&1 | grep -vE '^\s*(CompileSwift|SwiftCompile|Ld|CodeSign|CpResource|ProcessInfoPlistFile|cd |export |builtin-|/Applications)' | tail -n 150
+            > capturas/xcodebuild.log 2>&1
+          ESTADO=$?
+          set -e
+          grep -E "error:|Test Case|XCTAssert|\*\* TEST|Executed [0-9]+ test|Restarting|crash" capturas/xcodebuild.log | tail -n 40 || true
+          exit "$ESTADO"
+      - name: Diagnóstico de la extensión
+        if: always()
+        run: |
+          {
+            echo "== Extensiones de Safari que conoce el simulador"
+            xcrun simctl spawn "$UDID" pluginkit -m -v -p com.apple.Safari.web-extension || true
+            echo "== Apps instaladas con velar"
+            xcrun simctl listapps "$UDID" | grep -i -A12 'app.velar' | head -60 || true
+            APPEX=$(find "$RUNNER_TEMP/dd/Build/Products" -name 'VelarExtension.appex' | head -1)
+            echo "== Info.plist de la extensión ($APPEX)"
+            plutil -p "$APPEX/Info.plist" || true
+            echo "== Contenido"
+            ls -la "$APPEX" || true
+            echo "== Firma"
+            codesign -dv "$APPEX" 2>&1 || true
+            echo "== Registro de Safari sobre extensiones"
+            xcrun simctl spawn "$UDID" log show --last 20m --style compact \
+              --predicate '(process == "MobileSafari" OR process == "Preferences" OR process == "pkd") AND (eventMessage CONTAINS[c] "extension" OR eventMessage CONTAINS[c] "velar")' | tail -n 120 || true
+          } > capturas/diagnostico.txt 2>&1
+          head -n 40 capturas/diagnostico.txt
       - name: Sacar las capturas
         if: always()
         run: |
-          mkdir -p capturas
-          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/safari.xcresult" --output-path capturas || true
-          ls -la capturas | head -60
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/safari.xcresult" --output-path capturas/crudo || true
+          python3 - <<'EOF'
+          import json, os, shutil
+          base = 'capturas/crudo'
+          try:
+              tests = json.load(open(os.path.join(base, 'manifest.json')))
+          except Exception as error:
+              print('sin manifiesto:', error); tests = []
+          items = [a for t in tests for a in t.get('attachments', [])]
+          items.sort(key=lambda a: a.get('timestamp', 0))
+          n = 0
+          for a in items:
+              name = a.get('suggestedHumanReadableName', '')
+              if not name.startswith(('ajustes', 'safari', 'app-')): continue
+              n += 1
+              short = name.split('_0_')[0] + os.path.splitext(name)[1]
+              shutil.copy(os.path.join(base, a['exportedFileName']), f'capturas/{n:02d}-{short}')
+          shutil.rmtree(base, ignore_errors=True)
+          print(sorted(os.listdir('capturas')))
+          EOF
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

@@ -31,15 +31,33 @@ final class SafariExtensionTests: XCTestCase {
     // MARK: Ajustes
 
     private func enableExtensionInSettings() {
+        // Abrir la app una vez asegura que el sistema ya conoce su extensión.
+        let velar = XCUIApplication()
+        velar.launch()
+        sleep(3)
+        record(velar, "app-velar")
+        velar.terminate()
+
         settings.launch()
         record(settings, "ajustes-1-inicio")
         XCTAssertTrue(tap(in: settings, labels: ["Apps"]), "no aparece Apps en Ajustes")
-        record(settings, "ajustes-2-apps")
         XCTAssertTrue(tap(in: settings, labels: ["Safari"]), "no aparece Safari")
         record(settings, "ajustes-3-safari")
         XCTAssertTrue(tap(in: settings, labels: ["Extensions"]), "no aparece Extensions")
+        var listed = settings.staticTexts["Velar"].waitForExistence(timeout: 20)
+        if !listed {
+            // A veces la lista tarda: se sale y se vuelve a entrar una vez.
+            record(settings, "ajustes-4-sin-velar")
+            settings.navigationBars.buttons.firstMatch.tap()
+            sleep(5)
+            _ = tap(in: settings, labels: ["Extensions"])
+            listed = settings.staticTexts["Velar"].waitForExistence(timeout: 20)
+        }
         record(settings, "ajustes-4-extensiones")
-        XCTAssertTrue(tap(in: settings, labels: ["Velar"]), "Velar no sale en la lista de extensiones")
+        guard listed, tap(in: settings, labels: ["Velar"]) else {
+            XCTFail("Velar no sale en la lista de extensiones de Safari")
+            return
+        }
         record(settings, "ajustes-5-velar")
         let toggle = settings.switches.firstMatch
         if toggle.waitForExistence(timeout: 5) {
