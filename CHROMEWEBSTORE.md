@@ -62,7 +62,7 @@ Código remoto: no se usa. Todo el código y todas las listas van dentro del paq
 ## Recursos gráficos
 
 - Icono 128 x 128: `extension/icons/icon-128.png`.
-- Capturas 1280 x 800: pendientes. Hacerlas de la página completa antes y después de «Arreglar todo».
+- Capturas 1280 x 800: en `docs/capturas/` (revisión, explicación, protegido y tema oscuro). Se regeneran con `npm run screenshots`.
 - Imagen promocional pequeña 440 x 280: pendiente.
 
 ## Historial de versiones

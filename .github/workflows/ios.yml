@@ -1,0 +1,54 @@
+name: App de iPhone
+
+# Va aparte de las comprobaciones de la extensión porque los Mac de GitHub
+# tienen a veces colas largas y no deben bloquear lo demás.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "extension/**"
+      - "tools/build.mjs"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    name: Compilación para el simulador
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Generar los recursos de la extensión de Safari
+        run: node tools/build.mjs --ios
+      - name: Generar el proyecto de Xcode
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Compilar sin firmar
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Velar.xcodeproj -scheme Velar \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 60
+      - name: Comprobar que la extensión va dentro de la app
+        run: |
+          APPEX="ios/build/Build/Products/Debug-iphonesimulator/Velar.app/PlugIns/VelarExtension.appex"
+          test -f "$APPEX/manifest.json"
+          test -f "$APPEX/rules/trackers.json"
+          test -f "$APPEX/ui/popup.html"
+          test -f "$APPEX/_locales/es/messages.json"
+          ls "$APPEX"

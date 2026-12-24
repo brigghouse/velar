@@ -12,6 +12,7 @@
     "build": "node tools/build.mjs",
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "node tools/build.mjs && node tests/e2e/run.mjs",
+    "screenshots": "node tools/build.mjs && node tools/screenshots.mjs",
     "check": "npm test && npm run test:e2e"
   },
   "devDependencies": {

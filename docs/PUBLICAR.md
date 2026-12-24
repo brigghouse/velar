@@ -37,7 +37,7 @@ Orden recomendado para salir sin gastar nada: Firefox y Edge primero, después i
 1. Pagar la cuota única y activar la verificación en dos pasos.
 2. Subir `velar-chromium.zip`.
 3. Copiar los textos y las justificaciones de permisos de [CHROMEWEBSTORE.md](../CHROMEWEBSTORE.md).
-4. Capturas de 1280 x 800: `tests/e2e/screenshots/` sirve de punto de partida.
+4. Capturas de 1280 x 800: están en `docs/capturas/`.
 
 ## iPhone y iPad
 

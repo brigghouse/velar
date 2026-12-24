@@ -12,7 +12,7 @@ La app tiene dos partes:
 
 ## Compilar sin Mac
 
-La integración continua (`.github/workflows/ci.yml`, trabajo «App de iPhone») compila la app para el simulador en cada cambio, en un Mac de GitHub. Para repositorios públicos es gratis.
+El flujo `.github/workflows/ios.yml` compila la app para el simulador en un Mac de GitHub cuando cambia la app o la extensión. Para repositorios públicos es gratis. También se puede lanzar a mano desde la pestaña «Actions». Los Mac de GitHub tienen a veces colas largas.
 
 ## Compilar en un Mac
 
