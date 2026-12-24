@@ -77,6 +77,10 @@ Todavía no está en las tiendas. Para probarla:
 
 La app está en la carpeta `ios/`. Se compila en un Mac o en GitHub Actions. Los pasos están en [docs/IOS.md](docs/IOS.md).
 
+La extensión está probada dentro de Safari en un iPhone simulado con iOS 18: se activa, abre su ventana y corta la petición a un rastreador real.
+
+![Velar dentro de Safari en un iPhone simulado](docs/capturas/5-safari-iphone.png)
+
 ## Desarrollo
 
 ```

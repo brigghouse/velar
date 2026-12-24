@@ -44,12 +44,23 @@ Nunca guardes la clave .p8 en el repositorio ni en notas.
 
 ## Prueba automática en Safari
 
-El flujo manual `.github/workflows/safari.yml` («Prueba en Safari») enciende un iPhone simulado, activa la extensión en Ajustes, abre una página de prueba en Safari, pulsa «Arreglar todo lo recomendado» en la ventana de Velar y comprueba que la petición a un rastreador conocido se corta y la petición normal pasa. Guarda una captura y el árbol de accesibilidad de cada paso en el artefacto `safari`.
+El flujo manual `.github/workflows/safari.yml` («Prueba en Safari») enciende un iPhone simulado, abre la app, activa la extensión en Ajustes, carga una página de prueba en Safari, pulsa «Arreglar todo lo recomendado» en la ventana de Velar y comprueba que la petición a un rastreador conocido se corta y la petición normal pasa. Guarda una captura y el árbol de accesibilidad de cada paso, el registro completo y un diagnóstico de la extensión en el artefacto del flujo.
 
 La prueba está en `ios/VelarUITests`. Apple cambia las pantallas de Ajustes y de Safari entre versiones, así que cuando falle hay que mirar las capturas y ajustar los nombres de los botones.
 
+### Resultado del 24 de diciembre de 2026
+
+- **iOS 18 (simulador): pasa entera.** Safari carga la extensión, la ventana se ve con el diseño y el tipo de letra de Velar, y tras «Arreglar todo lo recomendado» la página de prueba pasa de `tracker:ok` a `tracker:blocked` con `control:ok`. La captura está en `docs/capturas/5-safari-iphone.png`.
+- **iOS 26 (simulador): la prueba aún no pasa.** La extensión aparece en Ajustes igual que en iOS 18, pero la automatización todavía no consigue pulsar el interruptor ni abrir el menú de página del Safari nuevo. Es un problema de la prueba, no hay ningún indicio de que la extensión falle ahí. Sigue pendiente comprobarlo.
+
+### Lo que la prueba ha enseñado
+
+- En nuestras pruebas la extensión no salía en Ajustes, Apps, Safari, Extensiones hasta haber abierto la app una vez. La guía de la app ya pide abrirla primero.
+- Safari describe el permiso `activeTab` como «Historial de navegación: puede ver tu historial en la página de la pestaña actual cuando usas la extensión». Es exacto (Velar lee el nombre del sitio al abrir su ventana, para la pausa por sitio), pero llama la atención en una herramienta de privacidad. Alternativa: quitar `activeTab` en la variante de Safari y que la pausa por sitio se escriba a mano.
+- En el simulador, activar todas las listas tarda más de seis segundos. Durante ese rato el botón muestra «Aplicando…».
+
 ## Pendiente de verificar en un iPhone real
 
-- Que Safari acepta los conjuntos de reglas grandes (más de 50.000 dominios).
+- Que Safari acepta los conjuntos de reglas grandes (más de 50.000 dominios). En el simulador de iOS 18 los acepta.
 - Que la pausa por sitio y las protecciones extra se comportan igual que en Chromium.
 - El aspecto de la ventana de la extensión en pantallas pequeñas.
