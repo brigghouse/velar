@@ -90,7 +90,28 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.velar.ios.extension
         SKIP_INSTALL: YES
+  VelarUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: VelarUITests
+    dependencies:
+      - target: Velar
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.velar.ios.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Velar
 schemes:
+  VelarSafari:
+    build:
+      targets:
+        Velar: all
+        VelarUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - VelarUITests
   Velar:
     build:
       targets:

@@ -1,0 +1,69 @@
+name: Prueba en Safari
+
+# Activa la extensión en un iPhone simulado, la abre en Safari y comprueba que bloquea
+# un rastreador de verdad. Solo arranca a mano: tarda y gasta minutos de Mac.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari
+  cancel-in-progress: true
+
+jobs:
+  safari:
+    name: Extensión dentro de Safari
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Generar el proyecto
+        run: |
+          node tools/build.mjs --ios
+          command -v xcodegen >/dev/null || brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Servir la página de prueba
+        run: |
+          nohup python3 -m http.server 8765 --bind 127.0.0.1 --directory tests/safari > "$RUNNER_TEMP/web.log" 2>&1 &
+          sleep 1
+          curl -fsS http://127.0.0.1:8765/prueba.html > /dev/null
+      - name: Encender el iPhone
+        run: |
+          UDID=$(xcrun simctl create velar-safari "iPhone 17")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl list devices booted
+      - name: Probar la extensión en Safari
+        id: prueba
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild test -project ios/Velar.xcodeproj -scheme VelarSafari \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/safari.xcresult" \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
+            2>&1 | grep -vE '^\s*(CompileSwift|SwiftCompile|Ld|CodeSign|CpResource|ProcessInfoPlistFile|cd |export |builtin-|/Applications)' | tail -n 150
+      - name: Sacar las capturas
+        if: always()
+        run: |
+          mkdir -p capturas
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/safari.xcresult" --output-path capturas || true
+          ls -la capturas | head -60
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: safari
+          path: capturas
+          retention-days: 7
+      - name: Resultado
+        if: steps.prueba.outcome != 'success'
+        run: |
+          echo "::error::la prueba en Safari no pasó; mira las capturas del artefacto"
+          exit 1

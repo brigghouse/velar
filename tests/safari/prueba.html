@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de Velar</title>
+<p id="resultado">esperando</p>
+<script>
+  // Página de la prueba automática de Safari: pide un rastreador conocido y una web normal.
+  const probe = (url) => fetch(url, { mode: 'no-cors', cache: 'no-store' }).then(() => 'ok', () => 'blocked');
+  Promise.all([
+    probe('https://www.google-analytics.com/analytics.js'),
+    probe('https://example.com/'),
+  ]).then(([tracker, control]) => {
+    document.getElementById('resultado').textContent = `resultado tracker:${tracker} control:${control}`;
+  });
+</script>
+</html>
