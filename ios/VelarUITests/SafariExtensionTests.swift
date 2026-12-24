@@ -44,28 +44,32 @@ final class SafariExtensionTests: XCTestCase {
         XCTAssertTrue(tap(in: settings, labels: ["Safari"]), "no aparece Safari")
         record(settings, "ajustes-3-safari")
         XCTAssertTrue(tap(in: settings, labels: ["Extensions"]), "no aparece Extensions")
-        var listed = settings.staticTexts["Velar"].waitForExistence(timeout: 20)
-        if !listed {
+        var entry = velarEntry(in: settings)
+        if !entry.waitForExistence(timeout: 20) {
             // A veces la lista tarda: se sale y se vuelve a entrar una vez.
             record(settings, "ajustes-4-sin-velar")
             settings.navigationBars.buttons.firstMatch.tap()
             sleep(5)
             _ = tap(in: settings, labels: ["Extensions"])
-            listed = settings.staticTexts["Velar"].waitForExistence(timeout: 20)
+            entry = velarEntry(in: settings)
+            _ = entry.waitForExistence(timeout: 20)
         }
         record(settings, "ajustes-4-extensiones")
-        guard listed, tap(in: settings, labels: ["Velar"]) else {
+        guard entry.exists else {
             XCTFail("Velar no sale en la lista de extensiones de Safari")
             return
         }
+        press(entry)
+        sleep(2)
         record(settings, "ajustes-5-velar")
         let toggle = settings.switches.firstMatch
-        if toggle.waitForExistence(timeout: 5) {
-            if (toggle.value as? String) != "1" { toggle.tap() }
+        if toggle.waitForExistence(timeout: 8) {
+            if (toggle.value as? String) != "1" { press(toggle) }
+            sleep(2)
+            XCTAssertEqual(toggle.value as? String, "1", "la extensión no quedó activada")
         } else {
             XCTFail("no hay interruptor para activar la extensión")
         }
-        sleep(1)
         record(settings, "ajustes-6-activada")
     }
 
@@ -103,49 +107,54 @@ final class SafariExtensionTests: XCTestCase {
     }
 
     private func fixEverythingFromPopup() -> Bool {
-        let menuCandidates: [XCUIElement] = [
-            safari.buttons["PageFormatMenuButton"],
-            safari.buttons["Page Menu"],
-            safari.buttons["ExtensionsButton"],
-            safari.buttons["More"],
-        ]
-        guard let menu = menuCandidates.first(where: { $0.waitForExistence(timeout: 3) }) else {
-            record(safari, "safari-sin-menu")
-            return false
+        // El menú donde aparece la extensión cambia de sitio entre versiones de iOS.
+        var opened = false
+        for (index, name) in ["PageFormatMenuButton", "More"].enumerated() {
+            let menu = safari.buttons[name]
+            guard menu.waitForExistence(timeout: 3) else { continue }
+            press(menu)
+            sleep(2)
+            record(safari, "safari-menu-\(index + 1)")
+            let entry = velarEntry(in: safari)
+            if entry.waitForExistence(timeout: 4) {
+                press(entry)
+                opened = true
+                break
+            }
+            // Cerrar este menú antes de probar el siguiente.
+            safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+            sleep(1)
         }
-        press(menu)
-        sleep(2)
-        record(safari, "safari-menu")
-        let entry = safari.descendants(matching: .any)
-            .matching(NSPredicate(format: "label == 'Velar' AND (elementType == %d OR elementType == %d OR elementType == %d)",
-                                  XCUIElement.ElementType.button.rawValue,
-                                  XCUIElement.ElementType.cell.rawValue,
-                                  XCUIElement.ElementType.staticText.rawValue))
-            .firstMatch
-        guard entry.waitForExistence(timeout: 5) else {
+        guard opened else {
             record(safari, "safari-menu-sin-velar")
             return false
         }
-        press(entry)
-        sleep(3)
+        sleep(4)
         record(safari, "safari-ventana")
         let fix = safari.buttons.matching(NSPredicate(format: "label IN %@",
             ["Fix everything recommended", "Arreglar todo lo recomendado"])).firstMatch
-        guard fix.waitForExistence(timeout: 10) else {
+        guard fix.waitForExistence(timeout: 15) else {
             record(safari, "safari-ventana-sin-boton")
             return false
         }
         press(fix)
-        sleep(5)
+        sleep(6)
         record(safari, "safari-arreglado")
         for label in ["Done", "Close"] {
             let button = safari.buttons[label]
-            if button.exists { button.tap(); break }
+            if button.exists { press(button); break }
         }
         return true
     }
 
     // MARK: Utilidades
+
+    /// La fila o el botón de Velar: por su identificador o porque su nombre empieza por «Velar».
+    private func velarEntry(in app: XCUIApplication) -> XCUIElement {
+        let types = [XCUIElement.ElementType.cell, .button, .staticText].map { NSNumber(value: $0.rawValue) }
+        return app.descendants(matching: .any).matching(NSPredicate(
+            format: "(identifier == 'app.velar.ios.extension' OR label BEGINSWITH 'Velar') AND elementType IN %@", types)).firstMatch
+    }
 
     /// Toca por coordenadas: algunos botones de Safari no admiten el toque normal de accesibilidad.
     private func press(_ element: XCUIElement) {
