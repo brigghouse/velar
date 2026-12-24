@@ -64,7 +64,10 @@ final class SafariExtensionTests: XCTestCase {
         record(settings, "ajustes-5-velar")
         let toggle = settings.switches.firstMatch
         if toggle.waitForExistence(timeout: 8) {
-            if (toggle.value as? String) != "1" { press(toggle) }
+            // En iOS 26 el interruptor ocupa toda la fila: hay que tocar su extremo derecho.
+            if (toggle.value as? String) != "1" {
+                toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+            }
             sleep(2)
             XCTAssertEqual(toggle.value as? String, "1", "la extensión no quedó activada")
         } else {
@@ -114,8 +117,14 @@ final class SafariExtensionTests: XCTestCase {
             guard menu.waitForExistence(timeout: 3) else { continue }
             press(menu)
             sleep(2)
+            var entry = velarEntry(in: safari)
+            if !entry.exists && safari.cells.count == 0 && safari.collectionViews.count == 0 {
+                // Si el toque corto no abre nada, se prueba con uno algo más largo.
+                menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.3)
+                sleep(2)
+                entry = velarEntry(in: safari)
+            }
             record(safari, "safari-menu-\(index + 1)")
-            let entry = velarEntry(in: safari)
             if entry.waitForExistence(timeout: 4) {
                 press(entry)
                 opened = true
