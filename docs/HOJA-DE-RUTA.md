@@ -22,7 +22,7 @@ Cada ciclo tiene tres partes: planificar, construir con pruebas y comprobar en u
 - Informe de web rota sin telemetría.
 - Francés, italiano y portugués.
 - Flujo semanal de listas con propuesta de cambio.
-- Prueba automática de la extensión dentro de Safari en el simulador. Pasa en iOS 18.
+- Prueba automática de la extensión dentro de Safari en el simulador. Pasa en iOS 18 y en iOS 26.
 
 ### 0.3.1
 - Prueba en un Firefox real en cada cambio. Encontró y corrigió un conflicto entre dos ajustes de Firefox.
@@ -32,7 +32,7 @@ Cada ciclo tiene tres partes: planificar, construir con pruebas y comprobar en u
 
 | Prioridad | Qué | Por qué | Cómo se comprueba |
 | --- | --- | --- | --- |
-| 1 | Que la prueba de Safari pase también en iOS 26 y repetirla en un iPhone real | En iOS 18 ya pasa; en iOS 26 falla la automatización | Flujo «Prueba en Safari» en verde en las dos versiones |
+| 1 | Repetir la prueba de Safari en un iPhone real | En el simulador pasa en iOS 18 y 26 | Capturas en un iPhone 13 |
 | 3 | Flujo de TestFlight | Para que cualquiera pueda probar la app | Compilación firmada subida desde GitHub |
 | 4 | App de iPhone en los cinco idiomas | La extensión ya los tiene | Capturas del simulador en cada idioma |
 | 6 | Compilaciones reproducibles con suma publicada | Para comprobar que la tienda sirve el mismo código | Suma SHA-256 de cada paquete en la versión |

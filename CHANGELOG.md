@@ -4,6 +4,7 @@
 
 - Corregido en Firefox: se retira la protección extra «Aislar cada web». Firefox no permite activarla junto con el aislamiento de cookies que Velar ya recomienda, así que daba error y dejaba el modo estricto a medias. El aislamiento de cookies recomendado ya separa los datos de cada web.
 - Prueba en un Firefox real dentro de la integración continua, sin dependencias nuevas: instala la extensión, pulsa «Arreglar todo», comprueba en una página real que la petición a un rastreador se corta, activa el modo estricto y deshace todo. Son 6 pasos y así se encontró el fallo anterior.
+- La prueba de Safari pasa también en el simulador de iOS 26, con un reintento automático si el simulador no arranca.
 - Página web del proyecto en `docs/index.html` y `docs/en.html`, lista para GitHub Pages. No usa scripts, cookies, analítica ni recursos de terceros. Publicarla es una decisión aparte: Ajustes del repositorio, Pages, rama `main`, carpeta `/docs`.
 
 ## 0.3.0 (24 de diciembre de 2026)

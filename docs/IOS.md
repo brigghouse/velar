@@ -51,8 +51,8 @@ La prueba está en `ios/VelarUITests`. Apple cambia las pantallas de Ajustes y d
 ### Resultado del 24 de diciembre de 2026
 
 - **iOS 18 (simulador): pasa entera.** Safari carga la extensión, la ventana se ve con el diseño y el tipo de letra de Velar, y tras «Arreglar todo lo recomendado» la página de prueba pasa de `tracker:ok` a `tracker:blocked` con `control:ok`. La captura está en `docs/capturas/5-safari-iphone.png`.
-- **iOS 18 pasó dos veces seguidas.**
-- **iOS 26 (simulador): la prueba aún no pasa.** La extensión aparece en Ajustes igual que en iOS 18, pero en la primera pasada la automatización no consiguió pulsar el interruptor ni abrir el menú de página del Safari nuevo. Se corrigió el toque del interruptor, pero en la pasada siguiente el simulador no llegó a arrancar la prueba («Timed out waiting for AX loaded notification»), así que el arreglo está sin comprobar. Es un problema de la prueba y del simulador: no hay ningún indicio de que la extensión falle ahí, y tampoco prueba de que funcione.
+- **iOS 26.2 (simulador): pasa entera** desde la última corrección de la prueba (el interruptor de Ajustes ocupa toda la fila y el menú de página necesita un toque algo más largo). Captura en `docs/capturas/6-safari-ios26.png`. Solo ha pasado una vez; las pasadas anteriores fallaron por la automatización y una por el simulador.
+- iOS 18 ha pasado tres veces seguidas.
 
 ### Lo que la prueba ha enseñado
 
