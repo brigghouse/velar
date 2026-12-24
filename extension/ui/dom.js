@@ -26,10 +26,21 @@ export const LINKS = Object.freeze({
   mullvad: 'https://mullvad.net/browser',
   pwned: 'https://haveibeenpwned.com/',
   google: 'https://myactivity.google.com/activitycontrols',
+  issues: 'https://github.com/brigghouse/velar/issues/new',
 });
 
 export function externalLink(key, label) {
   const href = LINKS[key];
   if (!href) return null;
   return el('a', { href, target: '_blank', rel: 'noopener noreferrer', text: label });
+}
+
+// Informe de web rota: abre el formulario de incidencias con el texto ya escrito.
+// No se envía nada hasta que el usuario lo publica en GitHub.
+export function issueLink(title, body, label) {
+  const query = new URLSearchParams({ title: String(title).slice(0, 200), body: String(body).slice(0, 2000) });
+  return el('a', {
+    class: 'btn', href: `${LINKS.issues}?${query}`, target: '_blank', rel: 'noopener noreferrer', text: label,
+    dataset: { action: 'report-site' },
+  });
 }

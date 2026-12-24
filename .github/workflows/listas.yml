@@ -1,0 +1,71 @@
+name: Listas al día
+
+# Cada lunes descarga las listas de bloqueo, regenera las reglas, pasa todas las
+# comprobaciones y deja una propuesta de cambio para revisar. Nunca publica nada sola:
+# la versión nueva solo sale cuando alguien acepta la propuesta y sube la versión.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: listas
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    name: Actualizar las listas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Descargar las listas y regenerar las reglas
+        run: node tools/update-lists.mjs
+      - name: Ver si ha cambiado algo
+        id: cambios
+        run: |
+          if git diff --quiet -- lists extension; then
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+            echo "Las listas no han cambiado." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "hay=si" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Cambios en las listas"
+              echo '```'
+              git diff --stat -- lists extension | tail -n 30
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Pasar todas las comprobaciones
+        if: steps.cambios.outputs.hay == 'si'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run check
+      - name: Dejar la propuesta de cambio
+        if: steps.cambios.outputs.hay == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          FECHA=$(date -u +%Y-%m-%d)
+          RAMA="listas/$FECHA"
+          git config user.name "Ian Brighouse"
+          git config user.email "ianbrighouse4@gmail.com"
+          git checkout -b "$RAMA"
+          git add lists extension
+          git commit -m "Listas de bloqueo al dia ($FECHA)"
+          git push --force origin "$RAMA"
+          CUERPO="Listas descargadas el $FECHA por el flujo semanal. Las pruebas unitarias, de seguridad y en Chromium han pasado antes de subir esta rama. Revisa el resumen de cambios y, si lo aceptas, sube la versión para que llegue a los usuarios."
+          if gh api "repos/$REPO/pulls" -f title="Listas de bloqueo al día ($FECHA)" -f head="$RAMA" -f base="${GITHUB_REF_NAME}" -f body="$CUERPO" > /dev/null 2>&1; then
+            echo "Propuesta de cambio abierta desde la rama $RAMA." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "La rama $RAMA está subida. No se pudo abrir la propuesta sola: ábrela desde https://github.com/$REPO/compare/$RAMA?expand=1 o permite que Actions cree propuestas en los ajustes del repositorio." >> "$GITHUB_STEP_SUMMARY"
+          fi

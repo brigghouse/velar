@@ -15,7 +15,8 @@ concurrency:
 jobs:
   safari:
     name: Extensión dentro de Safari
-    runs-on: macos-26
+    # Los Mac con procesador de Apple de GitHub tienen colas largas; el de Intel arranca enseguida.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -36,7 +37,9 @@ jobs:
           curl -fsS http://127.0.0.1:8765/prueba.html > /dev/null
       - name: Encender el iPhone
         run: |
-          UDID=$(xcrun simctl create velar-safari "iPhone 17")
+          MODELO=$(xcrun simctl list devicetypes | grep -oE 'iPhone [0-9]+( Pro)?' | sort -t' ' -k2 -n | tail -1)
+          echo "Modelo: $MODELO"
+          UDID=$(xcrun simctl create velar-safari "$MODELO")
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl list devices booted

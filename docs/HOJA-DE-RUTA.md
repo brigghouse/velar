@@ -17,23 +17,28 @@ Cada ciclo tiene tres partes: planificar, construir con pruebas y comprobar en u
 - Validación de la variante de Firefox con el verificador oficial de Mozilla, sin errores ni avisos.
 - Listas grandes repartidas en archivos de menos de 5 MB, como exigen las tiendas.
 
+### 0.3.0
+- Modo estricto con un clic.
+- Informe de web rota sin telemetría.
+- Francés, italiano y portugués.
+- Flujo semanal de listas con propuesta de cambio.
+- Prueba automática de la extensión dentro de Safari en el simulador.
+
 ## Siguiente ciclo
 
 | Prioridad | Qué | Por qué | Cómo se comprueba |
 | --- | --- | --- | --- |
-| 1 | Probar la extensión de Safari en el simulador y en un iPhone real | Es la parte menos verificada | Sesión de iphone-lab, capturas y lista de fallos |
+| 1 | Afinar la prueba de Safari hasta que pase entera, y repetirla en un iPhone real | Es la parte menos verificada | Flujo «Prueba en Safari» en verde y capturas |
 | 2 | Prueba automática en Firefox | Hoy solo se valida el manifiesto | Firefox real con la extensión cargada en la integración continua |
 | 3 | Flujo de TestFlight | Para que cualquiera pueda probar la app | Compilación firmada subida desde GitHub |
-| 4 | Versiones automáticas con listas nuevas | Las listas de malware caducan rápido | Flujo semanal que actualiza, prueba y abre una propuesta de cambio |
-| 5 | Informe de web rota | Para corregir bloqueos erróneos sin telemetría | Enlace que abre una incidencia rellenada por el usuario |
-| 6 | Más idiomas | Francés, italiano y portugués | Prueba de claves de traducción |
-| 7 | Página web del proyecto | Para explicar Velar sin tener que entrar en GitHub | GitHub Pages, sin analítica |
+| 4 | App de iPhone en los cinco idiomas | La extensión ya los tiene | Capturas del simulador en cada idioma |
+| 5 | Página web del proyecto | Para explicar Velar sin tener que entrar en GitHub | GitHub Pages, sin analítica |
+| 6 | Compilaciones reproducibles con suma publicada | Para comprobar que la tienda sirve el mismo código | Suma SHA-256 de cada paquete en la versión |
 
 ## Ideas en estudio
 
-- Modo estricto con un clic para quien acepte que algunas webs fallen.
 - Bloqueador de contenido nativo en iOS, que no necesita que Safari cargue la extensión.
-- Compilaciones reproducibles con suma publicada, para que cualquiera pueda comprobar que la tienda sirve el mismo código.
+- Alemán y otros idiomas, con revisión de hablantes nativos.
 - Revisión de seguridad externa.
 
 ## Lo que no se va a hacer

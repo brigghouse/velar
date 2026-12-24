@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.3.0 (24 de diciembre de 2026)
+
+- Modo estricto: activa con un clic todo lo recomendado y las protecciones extra que no piden permisos. Lo que pide permisos sigue siendo una decisión aparte.
+- Informe de web rota: desde la ventana de la extensión se abre una incidencia de GitHub con el sitio, la versión y las protecciones activas. El texto se ve antes y no se envía nada hasta que el usuario lo publica.
+- Francés, italiano y portugués, con selector de idioma. El idioma inicial sale del navegador y, si no está entre los cinco, se usa el inglés.
+- Fichas de las tiendas en los cinco idiomas.
+- Flujo semanal que descarga las listas, regenera las reglas, pasa todas las pruebas y deja una propuesta de cambio. No publica nada por su cuenta.
+- Prueba automática de la extensión dentro de Safari en un iPhone simulado (flujo manual «Prueba en Safari»).
+- 32 pruebas unitarias y de seguridad y 22 pasos de prueba en un Chromium real. Una prueba nueva exige que los cinco idiomas tengan las mismas claves y marcadores.
+
 ## 0.2.0 (24 de diciembre de 2026)
 
 - Rastreadores disfrazados de dominio propio: más de 300.000 dominios de la lista de AdGuard.

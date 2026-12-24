@@ -113,7 +113,8 @@ test('las únicas direcciones externas son los enlaces declarados, que solo abre
   const { LINKS } = await import('../../extension/ui/dom.js');
   const allowed = new Set(Object.values(LINKS));
   assert.deepEqual([...allowed].sort(), [
-    'https://coveryourtracks.eff.org/', 'https://github.com/brigghouse/velar', 'https://haveibeenpwned.com/',
+    'https://coveryourtracks.eff.org/', 'https://github.com/brigghouse/velar', 'https://github.com/brigghouse/velar/issues/new',
+    'https://haveibeenpwned.com/',
     'https://mullvad.net/browser', 'https://myactivity.google.com/activitycontrols', 'https://www.privacyguides.org/',
     'https://www.torproject.org/',
   ]);

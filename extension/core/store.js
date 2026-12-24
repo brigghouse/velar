@@ -3,6 +3,7 @@
 import { api } from './platform.js';
 import { sanitizeExceptions } from './hosts.js';
 import { sanitizePlanDone } from './plan.js';
+import { LANGS } from './langs.js';
 
 const DEFAULTS = Object.freeze({
   lang: null,
@@ -16,7 +17,7 @@ const DEFAULTS = Object.freeze({
 export async function loadState() {
   const stored = await api.storage.local.get(Object.keys(DEFAULTS));
   const state = { ...DEFAULTS, ...stored };
-  state.lang = state.lang === 'es' || state.lang === 'en' ? state.lang : null;
+  state.lang = LANGS.includes(state.lang) ? state.lang : null;
   state.onboarded = state.onboarded === true;
   state.exceptions = sanitizeExceptions(state.exceptions);
   state.watch = isPlainObject(state.watch) ? state.watch : {};

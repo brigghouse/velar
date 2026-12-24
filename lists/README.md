@@ -15,7 +15,7 @@ El catálogo que manda es `tools/sources.mjs`. Esta tabla resume las listas orig
 
 - Repositorio: https://github.com/easylist/easylist
 - Fecha de la copia y suma SHA-256 de cada archivo: [SOURCES.json](SOURCES.json)
-- Para actualizar: `node tools/update-lists.mjs`
+- Para actualizar: `node tools/update-lists.mjs`. El flujo `.github/workflows/listas.yml` lo hace cada lunes, pasa las pruebas y deja una propuesta de cambio; no publica nada por su cuenta.
 - Licencia: GPL-3.0-or-later o CC BY-SA 3.0
 
 ## Qué se usa y qué no

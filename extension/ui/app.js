@@ -2,18 +2,22 @@
 // nunca se inserta HTML a partir de texto, ni propio ni ajeno.
 import { api, uiLanguage } from '../core/platform.js';
 import { ALL_URLS, GROUPS, checkById } from '../core/checks.js';
-import { audit, fix, undo, fixAllRecommended, undoAll, setExceptions } from '../core/engine.js';
+import { audit, fix, undo, fixAllRecommended, fixStrict, isStrictCandidate, undoAll, setExceptions } from '../core/engine.js';
 import { computeScore } from '../core/score.js';
 import { loadState, saveState } from '../core/store.js';
 import { normalizeHost, MAX_EXCEPTIONS } from '../core/hosts.js';
 import { PLAN, PLAN_AREAS, planProgress } from '../core/plan.js';
 import STATS from '../core/stats.js';
-import { el, externalLink } from './dom.js';
+import { LANGS, LANG_NAMES, matchLanguage } from '../core/langs.js';
+import { el, externalLink, issueLink } from './dom.js';
 import { collectExposure, summarizeExposure } from './exposure.js';
 import es from '../i18n/es.js';
 import en from '../i18n/en.js';
+import fr from '../i18n/fr.js';
+import it from '../i18n/it.js';
+import pt from '../i18n/pt.js';
 
-const DICTS = { es, en };
+const DICTS = { es, en, fr, it, pt };
 const TABS = ['review', 'exposure', 'plan', 'settings'];
 const GROUP_KEYS = {
   blocking: 'groupBlocking', browser: 'groupBrowser', adtech: 'groupAdtech', vendor: 'groupVendor', extra: 'groupExtra',
@@ -52,7 +56,7 @@ function fill(text, vars) {
 
 function pickLanguage() {
   if (state.lang) return state.lang;
-  return uiLanguage().toLowerCase().startsWith('es') ? 'es' : 'en';
+  return matchLanguage(uiLanguage());
 }
 
 async function currentSiteHost() {
@@ -232,13 +236,14 @@ function collapsed(title, items) {
 
 function header() {
   const lang = pickLanguage();
-  const langButton = (code) => el('button', {
-    type: 'button', text: code.toUpperCase(), 'aria-pressed': String(lang === code),
-    onclick: async () => {
-      await saveState({ lang: code });
+  const picker = el('select', {
+    'aria-label': t('language'),
+    onchange: async (event) => {
+      if (!LANGS.includes(event.target.value)) return;
+      await saveState({ lang: event.target.value });
       await refresh();
     },
-  });
+  }, LANGS.map((code) => el('option', { value: code, text: LANG_NAMES[code], selected: lang === code })));
   return el('header', { class: 'top' },
     el('div', { class: 'brand' },
       el('img', { src: '../icons/icon-48.png', alt: '' }),
@@ -247,7 +252,7 @@ function header() {
         el('div', { class: 'brand-tag', text: t('tagline') }),
       ),
     ),
-    el('div', { class: 'lang', role: 'group', 'aria-label': t('language') }, langButton('es'), langButton('en')),
+    el('div', { class: 'lang' }, picker),
   );
 }
 
@@ -320,22 +325,65 @@ function scoreCard(summary, anyUndo, recommended) {
   );
 }
 
+function brokenReport() {
+  const active = results
+    .filter((result) => result.kind === 'ruleset' && result.available && result.mine)
+    .map((result) => result.id);
+  const body = [
+    `${t('brokenLabelSite')}: ${siteHost}`,
+    `${t('brokenLabelVersion')}: ${api.runtime.getManifest().version}`,
+    `${t('brokenLabelOn')}: ${active.join(', ') || '-'}`,
+    '',
+    t('brokenLabelWhat'),
+    '',
+  ].join('\n');
+  return el('details', { class: 'more report', dataset: { block: 'broken' } },
+    el('summary', { text: t('brokenTitle') }),
+    el('p', { class: 'how', text: t('brokenText') }),
+    el('pre', { class: 'preview', text: body }),
+    el('p', { class: 'how', text: t('brokenNote') }),
+    issueLink(t('brokenIssueTitle', { host: siteHost }), body, t('brokenOpen')),
+  );
+}
+
 function siteCard() {
   if (!siteHost) return null;
   const paused = state.exceptions.includes(siteHost);
-  return el('section', { class: 'site' },
+  return [
+    el('section', { class: 'site' },
+      el('div', {},
+        el('div', { class: 'site-host', text: siteHost }),
+        el('div', { class: 'site-note', text: paused ? t('sitePausedNote') : t('siteHelp') }),
+      ),
+      el('button', {
+        class: 'btn', type: 'button', disabled: busy, dataset: { action: 'site-toggle' },
+        text: paused ? t('siteResume') : t('sitePause'),
+        onclick: () => run(async () => {
+          const next = paused
+            ? state.exceptions.filter((host) => host !== siteHost)
+            : [...state.exceptions, siteHost];
+          await setExceptions(next);
+        }),
+      }),
+    ),
+    brokenReport(),
+  ];
+}
+
+function strictCard(shown) {
+  const waiting = shown.filter((result) => result.level === 'extra' && isStrictCandidate(result));
+  if (waiting.length === 0) return null;
+  return el('section', { class: 'strict', dataset: { block: 'strict' } },
     el('div', {},
-      el('div', { class: 'site-host', text: siteHost }),
-      el('div', { class: 'site-note', text: paused ? t('sitePausedNote') : t('siteHelp') }),
+      el('h2', { class: 'strict-title', text: t('strictTitle') }),
+      el('p', { class: 'section-intro', text: t('strictText', { count: waiting.length }) }),
     ),
     el('button', {
-      class: 'btn', type: 'button', disabled: busy, dataset: { action: 'site-toggle' },
-      text: paused ? t('siteResume') : t('sitePause'),
+      class: 'btn', type: 'button', disabled: busy, text: t('strictBtn'), dataset: { action: 'strict' },
       onclick: () => run(async () => {
-        const next = paused
-          ? state.exceptions.filter((host) => host !== siteHost)
-          : [...state.exceptions, siteHost];
-        await setExceptions(next);
+        const failed = await fixStrict();
+        await saveState({ onboarded: true });
+        return failed;
       }),
     }),
   );
@@ -521,6 +569,7 @@ function reviewView(shown, summary, anyUndo) {
     scoreCard(summary, anyUndo, recommended),
     notice ? el('p', { class: `banner ${noticeKind}`, role: 'alert', text: notice }) : null,
     state.drift.length > 0 ? el('p', { class: 'banner', dataset: { block: 'drift' }, text: t('driftBanner') }) : null,
+    strictCard(shown),
     GROUPS.map((group) => section(t(GROUP_KEYS[group]), byGroup(group), group === 'extra' ? t('extraIntro') : null, group)),
   ];
 }

@@ -258,21 +258,48 @@ try {
   await popup.screenshot({ path: join(shots, 'popup-claro.png'), fullPage: true });
   const dark = await openUi(context, id, 'popup.html', { viewport: { width: 384, height: 600 }, scheme: 'dark' });
   await dark.screenshot({ path: join(shots, 'popup-oscuro.png'), fullPage: true });
-  await dark.click('.lang button:nth-child(2)');
-  await dark.waitForFunction(() => document.documentElement.lang === 'en');
-  assert.match(await dark.locator('.score-title').textContent(), /Well protected/);
-  await dark.click('.lang button:nth-child(1)');
-  await dark.waitForFunction(() => document.documentElement.lang === 'es');
+  const titles = { en: /Well protected/, fr: /Bien protégé/, it: /Ben protetto/, pt: /Bem protegido/, es: /Bien protegido/ };
+  for (const [code, title] of Object.entries(titles)) {
+    await dark.selectOption('.lang select', code);
+    await dark.waitForFunction(
+      ([lang, source]) => document.documentElement.lang === lang
+        && new RegExp(source).test(document.querySelector('.score-title')?.textContent ?? ''),
+      [code, title.source],
+    );
+    const untranslated = await dark.evaluate(() => [...document.querySelectorAll('h2, h3, button, p')]
+      .map((node) => node.textContent).filter((text) => /^[a-z]+[A-Z]\w+$/.test(text.trim())));
+    assert.deepEqual(untranslated, [], `claves sin traducir en ${code}`);
+  }
   await popup.close();
   await dark.close();
-  step('la ventana emergente funciona en claro, oscuro, español e inglés');
+  step('la ventana emergente funciona en claro y oscuro y en español, inglés, francés, italiano y portugués');
 
-  // ---------- Extra sin permisos ----------
+  // ---------- Informe de web rota ----------
+  const reportHref = await page.evaluate(async () => {
+    const { issueLink } = await import('./dom.js');
+    return issueLink('Web rota: ejemplo.com', 'Sitio: ejemplo.com\nVersión de Velar: 0\n', 'Abrir').href;
+  });
+  const reportUrl = new URL(reportHref);
+  assert.equal(reportUrl.origin + reportUrl.pathname, 'https://github.com/brigghouse/velar/issues/new');
+  assert.deepEqual([...reportUrl.searchParams.keys()], ['title', 'body']);
+  assert.equal(reportUrl.searchParams.get('title'), 'Web rota: ejemplo.com');
+  assert.ok(!reportUrl.searchParams.get('body').includes('127.0.0.1'), 'el informe no debe llevar otros sitios');
+  step('el informe de web rota es un enlace a GitHub con solo el sitio y la versión, que el usuario decide publicar');
+
+  // ---------- Modo estricto: todo lo extra que no pide permisos ----------
+  await page.goto(`chrome-extension://${id}/ui/options.html#review`);
+  await page.reload();
+  await page.waitForSelector('#app[data-ready="true"][data-tab="review"]');
+  await page.click('[data-action="strict"]');
+  await page.waitForSelector('[data-block="strict"]', { state: 'detached' });
+  await waitIdle(page);
   for (const checkId of ['https', 'annoyances', 'social']) {
-    await page.click(`[data-action="fix"][data-id="${checkId}"]`);
     await page.waitForSelector(`article[data-id="${checkId}"][data-status="ok"]`);
-    await waitIdle(page);
   }
+  const extraStates = await page.evaluate(() => [...document.querySelectorAll('[data-group="extra"] article')]
+    .map((node) => [node.dataset.id, node.dataset.status]));
+  const stillOff = extraStates.filter(([, status]) => status !== 'ok' && status !== 'already').map(([checkId]) => checkId);
+  assert.deepEqual(stillOff.sort(), ['gpc', 'params'], 'el modo estricto solo deja fuera lo que pide permisos');
   assert.equal(await worker.evaluate(() => chrome.permissions.contains({ origins: ['<all_urls>'] })), false);
   assert.deepEqual(await outcome(worker, { url: 'http://ejemplo.com/', type: 'main_frame' }), ['https']);
   assert.deepEqual(await outcome(worker, { url: 'https://ejemplo.com/', type: 'main_frame' }), []);
@@ -281,7 +308,7 @@ try {
   assert.equal(local.status(), 200, 'la red local debe seguir funcionando por HTTP');
   assert.ok(stillLocal.url().startsWith('http://127.0.0.1'));
   await stillLocal.close();
-  step('extra sin permisos: HTTPS forzado (salvo red local), avisos de cookies y widgets sociales');
+  step(`modo estricto: ${extraStates.length - 2} protecciones extra con un clic y sin pedir permisos; HTTPS forzado salvo en red local`);
 
   // ---------- 7. Deshacer ----------
   await page.goto(`chrome-extension://${id}/ui/options.html#review`);

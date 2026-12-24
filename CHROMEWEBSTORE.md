@@ -1,6 +1,6 @@
 # Ficha para Chrome Web Store
 
-Última actualización: 24 de diciembre de 2026. Versión 0.2.0. Estado: sin enviar.
+Última actualización: 24 de diciembre de 2026. Versión 0.3.0. Estado: sin enviar.
 
 ## Nombre
 
@@ -24,6 +24,9 @@ Qué hace:
 • Deshace cualquier cambio y deja el navegador como estaba.
 • Te avisa si una actualización revierte un ajuste.
 • Permite poner en pausa un sitio si deja de funcionar.
+• Modo estricto con un clic para quien quiere la máxima protección sin dar más permisos.
+• Si una web falla, prepara un informe que solo se envía si tú lo publicas.
+• En español, inglés, francés, italiano y portugués.
 
 Opcional: envía la señal Global Privacy Control y quita las etiquetas de seguimiento de los enlaces.
 
@@ -57,6 +60,7 @@ Código remoto: no se usa. Todo el código y todas las listas van dentro del paq
 ## Uso de datos (formulario de privacidad)
 
 - No se recopila ningún dato de usuario.
+- El informe de web rota abre el formulario de incidencias de GitHub con el nombre del sitio, la versión y las protecciones activas. Solo ocurre si el usuario pulsa el enlace, después de ver el texto. La extensión no recibe ni guarda ese dato. Conviene mencionarlo en el formulario de la tienda si pregunta por la actividad web.
 - No se venden ni transfieren datos a terceros.
 - No se usan datos para fines ajenos a la finalidad única.
 - Política de privacidad: https://github.com/brigghouse/velar/blob/main/PRIVACY.md
@@ -72,4 +76,5 @@ Código remoto: no se usa. Todo el código y todas las listas van dentro del paq
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
 | 0.1.0 | 24/12/2026 | Primera versión. |
+| 0.3.0 | 24/12/2026 | Modo estricto, informe de web rota, francés, italiano y portugués. |
 | 0.2.0 | 24/12/2026 | Más listas, más ajustes, «qué ve una web», plan de privacidad e informe. |

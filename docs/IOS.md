@@ -42,6 +42,12 @@ Pendiente de configurar, porque necesita secretos que solo puede crear el titula
 
 Nunca guardes la clave .p8 en el repositorio ni en notas.
 
+## Prueba automática en Safari
+
+El flujo manual `.github/workflows/safari.yml` («Prueba en Safari») enciende un iPhone simulado, activa la extensión en Ajustes, abre una página de prueba en Safari, pulsa «Arreglar todo lo recomendado» en la ventana de Velar y comprueba que la petición a un rastreador conocido se corta y la petición normal pasa. Guarda una captura y el árbol de accesibilidad de cada paso en el artefacto `safari`.
+
+La prueba está en `ios/VelarUITests`. Apple cambia las pantallas de Ajustes y de Safari entre versiones, así que cuando falle hay que mirar las capturas y ajustar los nombres de los botones.
+
 ## Pendiente de verificar en un iPhone real
 
 - Que Safari acepta los conjuntos de reglas grandes (más de 50.000 dominios).

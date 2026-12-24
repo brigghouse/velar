@@ -47,7 +47,7 @@ Una extensión de privacidad mal hecha empeora las cosas. Estas son las amenazas
 2. No hay `host_permissions`, `content_scripts`, `web_accessible_resources` ni `externally_connectable`.
 3. Ningún conjunto de reglas está activo al instalar.
 4. El código no contiene `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `eval`, `innerHTML` ni API invasivas.
-5. Las únicas direcciones externas son siete enlaces declarados, que solo se abren si el usuario los pulsa.
+5. Las únicas direcciones externas son ocho enlaces declarados, que solo se abren si el usuario los pulsa. Uno de ellos es el formulario de incidencias de GitHub para el informe de web rota: lleva en la dirección el sitio, la versión y las protecciones activas, que el usuario ve antes de pulsar.
 6. En un Chromium real, la extensión no hace ninguna petición externa durante todo el ciclo de uso.
 7. En un Chromium real, un intento deliberado de conexión desde la interfaz y desde el servicio de fondo es bloqueado por la política de contenido.
 8. «Deshacer todo» deja todos los ajustes fuera del control de Velar y el almacenamiento limpio.

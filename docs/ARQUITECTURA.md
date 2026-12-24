@@ -14,7 +14,7 @@ extension/            Lo que se ejecuta en el navegador, sin paso de empaquetado
     score.js          Puntuación
     plan.js           Pasos del plan de privacidad
     store.js          Estado local
-  i18n/               Textos en español e inglés
+  i18n/               Textos en español, inglés, francés, italiano y portugués
   ui/                 Interfaz (ventana emergente y página completa comparten código)
     exposure.js       Prueba local «qué ve una web»
   rules/              Reglas declarativas generadas desde lists/upstream

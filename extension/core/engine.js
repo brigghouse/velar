@@ -152,6 +152,25 @@ export async function fixAllRecommended() {
   return failed;
 }
 
+// Modo estricto: lo recomendado más todo lo extra que no pide permisos nuevos.
+export function isStrictCandidate(result) {
+  return result.available && !result.ok && result.canFix && !result.needsHost;
+}
+
+export async function fixStrict() {
+  const results = await audit();
+  const failed = [];
+  for (const result of results) {
+    if (!isStrictCandidate(result)) continue;
+    try {
+      await fix(result.id);
+    } catch {
+      failed.push(result.id);
+    }
+  }
+  return failed;
+}
+
 export async function undoAll() {
   const results = await audit();
   const failed = [];

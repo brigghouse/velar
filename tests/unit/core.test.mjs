@@ -10,6 +10,12 @@ import { CHECKS, GROUPS, valueMatches, watchDescriptor } from '../../extension/c
 import { PLAN, PLAN_AREAS, planProgress, sanitizePlanDone } from '../../extension/core/plan.js';
 import es from '../../extension/i18n/es.js';
 import en from '../../extension/i18n/en.js';
+import fr from '../../extension/i18n/fr.js';
+import it from '../../extension/i18n/it.js';
+import pt from '../../extension/i18n/pt.js';
+import { LANGS, LANG_NAMES, matchLanguage } from '../../extension/core/langs.js';
+
+const DICTS = { es, en, fr, it, pt };
 import {
   parseLine, buildRuleset, buildParamsRuleset, buildGpcRuleset, buildAll, buildDomainRuleset, buildHttpsRuleset,
   parseDomainList, statsModule, TRACKING_PARAMS,
@@ -102,19 +108,56 @@ test('el servicio de fondo vigila exactamente los ajustes del catálogo', () => 
   assert.deepEqual(pairs, expected);
 });
 
-test('las traducciones tienen las mismas claves y cubren todas las comprobaciones', () => {
-  assert.deepEqual(Object.keys(es.app).sort(), Object.keys(en.app).sort());
-  assert.equal(es.app.limits.length, en.app.limits.length);
-  for (const dict of [es, en]) {
+// Forma de un diccionario: todas las rutas de claves, con el número de elementos de las listas.
+function shape(value, path = '') {
+  if (Array.isArray(value)) return [`${path}[${value.length}]`];
+  if (value !== null && typeof value === 'object') {
+    return Object.keys(value).sort().flatMap((key) => shape(value[key], `${path}.${key}`));
+  }
+  return [path];
+}
+
+function leaves(value, path = '') {
+  if (typeof value === 'string') return [[path, value]];
+  return Object.entries(value).flatMap(([key, child]) => leaves(child, `${path}.${key}`));
+}
+
+test('los cinco idiomas tienen exactamente las mismas claves, marcadores y comprobaciones', () => {
+  assert.deepEqual(Object.keys(DICTS).sort(), [...LANGS].sort());
+  assert.deepEqual(Object.keys(LANG_NAMES).sort(), [...LANGS].sort());
+  const reference = shape(es);
+  const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
+  const spanish = new Map(leaves(es));
+  for (const [code, dict] of Object.entries(DICTS)) {
+    assert.deepEqual(shape(dict), reference, `claves de ${code}`);
     assert.deepEqual(Object.keys(dict.checks).sort(), CHECKS.map((check) => check.id).sort());
+    for (const [path, text] of leaves(dict)) {
+      assert.ok(text.trim().length > 0, `${code}${path} vacío`);
+      assert.deepEqual(placeholders(text), placeholders(spanish.get(path)), `marcadores de ${code}${path}`);
+      assert.ok(!/ [—–] /.test(text), `${code}${path} usa una raya como pausa`);
+    }
     for (const [id, texts] of Object.entries(dict.checks)) {
       for (const key of ['title', 'what', 'who', 'fix']) {
-        assert.ok(typeof texts[key] === 'string' && texts[key].length > 5, `${id}.${key}`);
+        assert.ok(typeof texts[key] === 'string' && texts[key].length > 5, `${code} ${id}.${key}`);
       }
     }
   }
-  for (const id of Object.keys(es.checks)) {
-    assert.equal('breaks' in es.checks[id], 'breaks' in en.checks[id], `breaks en ${id}`);
+});
+
+test('el idioma se elige por el del navegador y cae en inglés', () => {
+  assert.equal(matchLanguage('es-ES'), 'es');
+  assert.equal(matchLanguage('fr_CA'), 'fr');
+  assert.equal(matchLanguage('pt-BR'), 'pt');
+  assert.equal(matchLanguage('IT'), 'it');
+  for (const other of ['de-DE', 'ja', '', null, undefined, 'esperanto']) assert.equal(matchLanguage(other), 'en');
+});
+
+test('las fichas de las tiendas existen en los cinco idiomas y caben en el límite', () => {
+  for (const code of LANGS) {
+    const messages = JSON.parse(readFileSync(join(root, 'extension', '_locales', code, 'messages.json'), 'utf8'));
+    assert.ok(messages.extName.message.startsWith('Velar'));
+    assert.ok(messages.extName.message.length <= 45, `nombre de ${code}`);
+    assert.ok(messages.extDescription.message.length <= 132, `descripción de ${code}`);
   }
 });
 
@@ -179,7 +222,7 @@ test('plan de privacidad: datos coherentes y traducidos', () => {
   const ids = PLAN.map((item) => item.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const item of PLAN) assert.ok(PLAN_AREAS.includes(item.area));
-  for (const dict of [es, en]) {
+  for (const dict of Object.values(DICTS)) {
     assert.deepEqual(Object.keys(dict.plan.items).sort(), [...ids].sort());
     assert.deepEqual(Object.keys(dict.plan.areas).sort(), [...PLAN_AREAS].sort());
     for (const copy of Object.values(dict.plan.items)) {
@@ -209,4 +252,14 @@ test('las reglas de enlaces y GPC tienen la forma esperada', () => {
   }
   const [gpc] = buildGpcRuleset();
   assert.deepEqual(gpc.action.requestHeaders, [{ header: 'Sec-GPC', operation: 'set', value: '1' }]);
+});
+
+test('el modo estricto nunca incluye lo que pide permisos, lo bloqueado ni lo que ya está bien', async () => {
+  const { isStrictCandidate } = await import('../../extension/core/engine.js');
+  const base = { available: true, ok: false, canFix: true, needsHost: false };
+  assert.equal(isStrictCandidate(base), true);
+  assert.equal(isStrictCandidate({ ...base, needsHost: true }), false);
+  assert.equal(isStrictCandidate({ ...base, ok: true }), false);
+  assert.equal(isStrictCandidate({ ...base, canFix: false }), false);
+  assert.equal(isStrictCandidate({ ...base, available: false }), false);
 });

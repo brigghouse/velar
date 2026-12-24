@@ -71,12 +71,11 @@ body[data-mode="full"] #app {
 .brand-name { font: 800 30px/0.85 var(--type); font-stretch: 68%; letter-spacing: -0.01em; }
 .brand-tag { color: var(--pencil); font-size: 12px; line-height: 1.2; margin-top: 5px; }
 
-.lang { display: inline-flex; gap: 2px; }
-.lang button {
-  border: 0; background: transparent; color: var(--pencil); cursor: pointer;
-  font: 600 12px/1 var(--type); padding: 6px 7px; border-radius: 4px;
+.lang select {
+  border: 1.5px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer;
+  font: 600 13px/1 var(--type); padding: 5px 6px; border-radius: 4px;
 }
-.lang button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lang select:focus-visible { outline: 2.5px solid var(--stamp); outline-offset: 2px; }
 
 /* Bienvenida */
 .welcome { padding: 22px 0 4px; }
@@ -206,3 +205,13 @@ button.box.check { appearance: none; padding: 0; cursor: pointer; background: tr
 .step[data-done="true"] .item-title { color: var(--pencil); text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .how { margin-top: 8px; max-width: 62ch; }
 @media (pointer: coarse) { button.box.check { width: 26px; height: 26px; } }
+
+/* Modo estricto e informe de web rota */
+.strict { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 12px 14px; border: 1.5px solid var(--ink); }
+.strict-title { font: 800 17px/1.1 var(--type); font-stretch: 68%; }
+.strict .section-intro { padding: 4px 0 0; max-width: 60ch; }
+details.report { padding: 10px 0 12px; border-bottom: 1px solid var(--rule); margin-top: 0; }
+details.report .how { color: var(--pencil); font-size: 12.5px; margin-top: 8px; }
+.preview { margin: 8px 0 0; padding: 8px 10px; border-left: 2px solid var(--rule); font: 500 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+details.report a.btn { display: inline-block; margin-top: 10px; text-decoration: none; }
+@media (max-width: 520px) { .strict { flex-direction: column; align-items: flex-start; } }
