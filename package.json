@@ -8,6 +8,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "rules": "node tools/build-rules.mjs",
+    "lists": "node tools/update-lists.mjs",
     "build": "node tools/build.mjs",
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "node tools/build.mjs && node tests/e2e/run.mjs",

@@ -6,7 +6,7 @@ Los archivos de `lists/upstream/` y las reglas generadas en `extension/rules/tra
 
 - **EasyList** y **EasyPrivacy**, de los autores de EasyList (https://easylist.to/), repositorio https://github.com/easylist/easylist.
 - Licencia doble: GNU General Public License versión 3 o posterior, o Creative Commons Attribution-ShareAlike 3.0. Velar las usa bajo GPL-3.0-or-later.
-- Commit de origen y fecha en [lists/README.md](lists/README.md).
+- Fecha y sumas SHA-256 en [lists/SOURCES.json](lists/SOURCES.json).
 
 Velar solo usa las reglas de dominio puro y las convierte a formato declarativo. No modifica su contenido.
 

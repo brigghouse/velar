@@ -6,7 +6,7 @@ Primera versión.
 
 - Revisión de ajustes de privacidad del navegador con explicación de cada punto.
 - Arreglo con un clic, «arreglar todo lo recomendado» y deshacer.
-- Bloqueo declarativo de 4.188 dominios de seguimiento y 50.397 de anuncios.
+- Bloqueo declarativo de 4.188 dominios de seguimiento y más de 50.000 de anuncios.
 - Protecciones extra opcionales: señal Global Privacy Control y limpieza de etiquetas de seguimiento en enlaces.
 - Pausa por sitio.
 - Aviso si un ajuste arreglado vuelve a cambiar.

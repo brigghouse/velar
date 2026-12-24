@@ -12,12 +12,12 @@ Copia local de las listas con las que se generan las reglas. Se guardan en el re
 | `easyprivacy_trackingservers_thirdparty.txt` | `easyprivacy/easyprivacy_trackingservers_thirdparty.txt` |
 
 - Repositorio: https://github.com/easylist/easylist
-- Commit: `da41a9d6e411882742b8aa2e424d3bc71a08632a`
-- Fecha de la copia: 24 de diciembre de 2026
+- Fecha de la copia y suma SHA-256 de cada archivo: [SOURCES.json](SOURCES.json)
+- Para actualizar: `node tools/update-lists.mjs`
 - Licencia: GPL-3.0-or-later o CC BY-SA 3.0
 
 ## Qué se usa y qué no
 
 `tools/build-rules.mjs` solo acepta reglas de dominio puro, como `||ejemplo.com^` o `||ejemplo.com^$third-party`. Descarta las que llevan rutas, excepciones, `document`, `popup` o `domain=`. Nunca se bloquea la página principal, solo lo que carga dentro.
 
-Resultado actual: 4.188 dominios de seguimiento y 50.397 de anuncios.
+El recuento de dominios aparece al ejecutar `node tools/build-rules.mjs`.

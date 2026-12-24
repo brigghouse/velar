@@ -1,0 +1,30 @@
+{
+  "updated": "2026-12-24",
+  "origin": "https://raw.githubusercontent.com/easylist/easylist/master/",
+  "files": {
+    "easylist_adservers.txt": {
+      "rules": 50976,
+      "sha256": "1d61a1afcb5d8931804c62f253a6b4e7b962cc2d8e8a826bdedea4a718d82f73"
+    },
+    "easyprivacy_trackingservers.txt": {
+      "rules": 33,
+      "sha256": "df240b596ceb5833287704cfe455d047ffd2a09804ac82782e077e17c1b55fec"
+    },
+    "easyprivacy_trackingservers_general.txt": {
+      "rules": 560,
+      "sha256": "6598a2b1324773b1ea4e875c8792d47eb1aa56cbfb233b6e78335006f39593a4"
+    },
+    "easyprivacy_trackingservers_international.txt": {
+      "rules": 929,
+      "sha256": "a201a6370c0c58b26f8ca1ba08927f49a01382816e7eda13aa78650cba62f9cb"
+    },
+    "easyprivacy_trackingservers_mining.txt": {
+      "rules": 153,
+      "sha256": "02cfebfc3b402172cc4cbb0cb8a9ecb06423b770b451207afa6b8580d21e1cef"
+    },
+    "easyprivacy_trackingservers_thirdparty.txt": {
+      "rules": 2557,
+      "sha256": "814898d8a9fc5e3d059b2b73f84e16b4774307bbe4482d5ed4bce62e5941ab59"
+    }
+  }
+}

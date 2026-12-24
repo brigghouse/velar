@@ -47,6 +47,6 @@ ios/                  App de iPhone (SwiftUI) y extensión de Safari
 
 ## Actualizar las listas
 
-1. Sustituye los archivos de `lists/upstream/` por las versiones nuevas y apunta el commit de origen en `lists/README.md`.
-2. Ejecuta `node tools/build-rules.mjs`.
+1. Ejecuta `node tools/update-lists.mjs`. Descarga las listas, se detiene si alguna cambia más de un 25 %, apunta fecha y sumas en `lists/SOURCES.json` y regenera las reglas.
+2. Revisa `git diff --stat`.
 3. Ejecuta `npm run check`.
