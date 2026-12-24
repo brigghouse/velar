@@ -66,14 +66,28 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p capturas
+          probar() {
+            xcodebuild test -project ios/Velar.xcodeproj -scheme VelarSafari \
+              -destination "platform=iOS Simulator,id=$UDID" \
+              -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/safari-$1.xcresult" \
+              -test-timeouts-enabled NO \
+              CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
+              > capturas/xcodebuild.log 2>&1
+          }
           set +e
-          xcodebuild test -project ios/Velar.xcodeproj -scheme VelarSafari \
-            -destination "platform=iOS Simulator,id=$UDID" \
-            -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/safari.xcresult" \
-            -test-timeouts-enabled NO \
-            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
-            > capturas/xcodebuild.log 2>&1
+          probar 1
           ESTADO=$?
+          echo "RESULTADO=$RUNNER_TEMP/safari-1.xcresult" >> "$GITHUB_ENV"
+          # A veces el simulador no llega a arrancar la prueba. Solo en ese caso se repite una vez.
+          if [ "$ESTADO" -ne 0 ] && grep -q "failed to initialize for UI testing" capturas/xcodebuild.log; then
+            echo "El simulador no arrancó la prueba; segundo intento."
+            cp capturas/xcodebuild.log capturas/xcodebuild-intento1.log
+            xcrun simctl shutdown "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b
+            probar 2
+            ESTADO=$?
+            echo "RESULTADO=$RUNNER_TEMP/safari-2.xcresult" >> "$GITHUB_ENV"
+          fi
           set -e
           grep -E "error:|Test Case|XCTAssert|\*\* TEST|Executed [0-9]+ test|Restarting|crash" capturas/xcodebuild.log | tail -n 40 || true
           exit "$ESTADO"
@@ -102,7 +116,7 @@ jobs:
       - name: Sacar las capturas
         if: always()
         run: |
-          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/safari.xcresult" --output-path capturas/crudo || true
+          xcrun xcresulttool export attachments --path "$RESULTADO" --output-path capturas/crudo || true
           python3 - <<'EOF'
           import json, os, shutil
           base = 'capturas/crudo'
