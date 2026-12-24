@@ -59,6 +59,16 @@ for (const target of ['chromium', 'firefox', 'safari']) {
   });
 }
 
+test('Safari no lleva la lista grande y las demás variantes sí', () => {
+  const ids = (target) => manifestFor(target).declarative_net_request.rule_resources.map((item) => item.id);
+  assert.ok(ids('chromium').includes('cloaked'));
+  assert.ok(ids('firefox').includes('cloaked'));
+  assert.ok(!ids('safari').includes('cloaked'));
+  for (const id of ids('chromium')) {
+    assert.ok(statSync(join(extension, 'rules', `${id}.json`)).size > 0, `falta rules/${id}.json`);
+  }
+});
+
 test('el código no contiene formas de enviar datos ni de ejecutar texto', () => {
   const banned = [
     [/\bfetch\s*\(/, 'fetch'],
@@ -66,7 +76,6 @@ test('el código no contiene formas de enviar datos ni de ejecutar texto', () =>
     [/\bWebSocket\b/, 'WebSocket'],
     [/\bEventSource\b/, 'EventSource'],
     [/sendBeacon/, 'sendBeacon'],
-    [/\bRTCPeerConnection\b/, 'RTCPeerConnection'],
     [/\beval\s*\(/, 'eval'],
     [/new\s+Function\b/, 'new Function'],
     [/\.innerHTML\b|\.outerHTML\b|insertAdjacentHTML|document\.write/, 'HTML a partir de texto'],
@@ -84,8 +93,27 @@ test('el código no contiene formas de enviar datos ni de ejecutar texto', () =>
   }
 });
 
-test('las únicas direcciones externas son los dos enlaces que abre el usuario', () => {
-  const allowed = new Set(['https://coveryourtracks.eff.org/', 'https://github.com/brigghouse/velar']);
+test('la prueba de WebRTC es local: sin servidores y solo en la pantalla de exposición', () => {
+  for (const path of code.filter((item) => item.endsWith('.js'))) {
+    const text = readFileSync(path, 'utf8');
+    if (path.endsWith(join('ui', 'exposure.js'))) {
+      const uses = [...text.matchAll(/new RTCPeerConnection\(([^)]*)\)/g)].map((match) => match[1].replace(/\s+/g, ''));
+      assert.deepEqual(uses, ['{iceServers:[]}']);
+      assert.ok(!/stun:|turn:/i.test(text));
+    } else {
+      assert.ok(!/RTCPeerConnection/.test(text), `${relative(root, path)} usa RTCPeerConnection`);
+    }
+  }
+});
+
+test('las únicas direcciones externas son los enlaces declarados, que solo abre el usuario', async () => {
+  const { LINKS } = await import('../../extension/ui/dom.js');
+  const allowed = new Set(Object.values(LINKS));
+  assert.deepEqual([...allowed].sort(), [
+    'https://coveryourtracks.eff.org/', 'https://github.com/brigghouse/velar', 'https://haveibeenpwned.com/',
+    'https://mullvad.net/browser', 'https://myactivity.google.com/activitycontrols', 'https://www.privacyguides.org/',
+    'https://www.torproject.org/',
+  ]);
   for (const path of code) {
     const text = readFileSync(path, 'utf8');
     for (const [url] of text.matchAll(/(?:https?|wss?):\/\/[^\s'"`)<>]+/g)) {
@@ -121,13 +149,19 @@ test('la extensión solo contiene los tipos de archivo esperados', () => {
 });
 
 test('las reglas solo bloquean, limpian la dirección o añaden la cabecera GPC', () => {
-  const allowed = { 'trackers.json': ['block'], 'ads.json': ['block'], 'params.json': ['redirect'], 'gpc.json': ['modifyHeaders'] };
+  const allowed = {
+    'trackers.json': ['block'], 'ads.json': ['block'], 'cloaked.json': ['block'], 'annoyances.json': ['block'], 'social.json': ['block'],
+    'danger.json': ['block'], 'https.json': ['upgradeScheme', 'allow'], 'params.json': ['redirect'], 'gpc.json': ['modifyHeaders'],
+  };
   for (const [name, actions] of Object.entries(allowed)) {
     const rules = JSON.parse(readFileSync(join(extension, 'rules', name), 'utf8'));
     assert.ok(rules.length > 0);
     for (const rule of rules) {
       assert.ok(actions.includes(rule.action.type), `${name}: acción ${rule.action.type}`);
-      assert.ok(!rule.condition.resourceTypes.includes('main_frame') || rule.action.type !== 'block', `${name}: bloquea páginas enteras`);
+      // Solo la lista de webs peligrosas puede bloquear una página entera.
+      if (name !== 'danger.json') {
+        assert.ok(!rule.condition.resourceTypes.includes('main_frame') || rule.action.type !== 'block', `${name}: bloquea páginas enteras`);
+      }
       if (rule.action.type === 'redirect') {
         assert.deepEqual(Object.keys(rule.action.redirect), ['transform']);
         assert.deepEqual(Object.keys(rule.action.redirect.transform), ['queryTransform']);

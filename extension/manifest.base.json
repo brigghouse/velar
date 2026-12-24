@@ -3,7 +3,7 @@
   "name": "__MSG_extName__",
   "short_name": "Velar",
   "description": "__MSG_extDescription__",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "default_locale": "es",
   "minimum_chrome_version": "121",
   "icons": {
@@ -28,14 +28,62 @@
   "background": {
     "service_worker": "background.js"
   },
-  "permissions": ["privacy", "declarativeNetRequest", "storage", "activeTab"],
-  "optional_host_permissions": ["<all_urls>"],
+  "permissions": [
+    "privacy",
+    "declarativeNetRequest",
+    "storage",
+    "activeTab"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
   "declarative_net_request": {
     "rule_resources": [
-      { "id": "trackers", "enabled": false, "path": "rules/trackers.json" },
-      { "id": "ads", "enabled": false, "path": "rules/ads.json" },
-      { "id": "params", "enabled": false, "path": "rules/params.json" },
-      { "id": "gpc", "enabled": false, "path": "rules/gpc.json" }
+      {
+        "id": "trackers",
+        "enabled": false,
+        "path": "rules/trackers.json"
+      },
+      {
+        "id": "ads",
+        "enabled": false,
+        "path": "rules/ads.json"
+      },
+      {
+        "id": "cloaked",
+        "enabled": false,
+        "path": "rules/cloaked.json"
+      },
+      {
+        "id": "danger",
+        "enabled": false,
+        "path": "rules/danger.json"
+      },
+      {
+        "id": "annoyances",
+        "enabled": false,
+        "path": "rules/annoyances.json"
+      },
+      {
+        "id": "social",
+        "enabled": false,
+        "path": "rules/social.json"
+      },
+      {
+        "id": "https",
+        "enabled": false,
+        "path": "rules/https.json"
+      },
+      {
+        "id": "params",
+        "enabled": false,
+        "path": "rules/params.json"
+      },
+      {
+        "id": "gpc",
+        "enabled": false,
+        "path": "rules/gpc.json"
+      }
     ]
   },
   "content_security_policy": {

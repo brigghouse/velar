@@ -23,6 +23,8 @@ Estas extensiones piden esos permisos por buenas razones: bloqueo cosmético, su
 4. **Nada cambia sin permiso.** Al instalar no se activa nada. Todo cambio es reversible y, al desinstalar, el navegador recupera sus valores.
 5. **Lenguaje claro en español.** Cada punto responde a cuatro preguntas: qué pasa, quién lo ve, qué cambia y qué puede fallar.
 6. **Honestidad sobre los límites.** La extensión dice de qué no protege y enlaza a una prueba independiente.
+7. **Rastreadores disfrazados.** Más de 300.000 dominios que se hacen pasar por la propia web, sin necesidad de resolver DNS ni de ver las peticiones.
+8. **Más allá del bloqueo.** Enseña qué ve una web de tu equipo y guía por 23 pasos fuera del alcance de cualquier extensión.
 
 ## Dónde es peor Velar, hoy
 
@@ -30,6 +32,7 @@ Estas extensiones piden esos permisos por buenas razones: bloqueo cosmético, su
 | --- | --- | --- |
 | No oculta anuncios ya cargados ni huecos en blanco | Haría falta inyectar estilos en las páginas | Se mantiene fuera a propósito |
 | Listas fijas por versión | No hay actualización remota | Publicar versiones frecuentes con listas nuevas, de forma automática |
+| Lista de webs peligrosas fija por versión | El malware cambia en horas | Complementa, no sustituye, la protección del navegador |
 | No detecta rastreadores nuevos por comportamiento | Haría falta observar el tráfico | Fuera de alcance |
 | No sustituye widgets sociales por un botón | Haría falta inyectar código | Fuera de alcance |
 | No protege de la huella digital | Hacerlo desde una extensión es detectable | Recomendar Brave, Mullvad Browser o Tor Browser |

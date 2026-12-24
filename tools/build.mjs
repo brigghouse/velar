@@ -10,6 +10,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const source = join(root, 'extension');
 const base = JSON.parse(readFileSync(join(source, 'manifest.base.json'), 'utf8'));
 
+export const SAFARI_SKIPPED_RULESETS = ['cloaked'];
+
 export function manifestFor(target) {
   const manifest = structuredClone(base);
   if (target === 'chromium') return manifest;
@@ -31,6 +33,9 @@ export function manifestFor(target) {
     manifest.permissions = manifest.permissions.filter((p) => p !== 'privacy');
     manifest.background = { scripts: ['background.js'], persistent: false };
     delete manifest.incognito;
+    // Safari convierte cada dominio en una regla propia y tiene un tope: la lista grande se queda fuera.
+    manifest.declarative_net_request.rule_resources = manifest.declarative_net_request.rule_resources
+      .filter((item) => !SAFARI_SKIPPED_RULESETS.includes(item.id));
     return manifest;
   }
   throw new Error(`Destino desconocido: ${target}`);
@@ -41,7 +46,8 @@ function build(target, outDir) {
   mkdirSync(outDir, { recursive: true });
   cpSync(source, outDir, {
     recursive: true,
-    filter: (path) => !path.endsWith('manifest.base.json'),
+    filter: (path) => !path.endsWith('manifest.base.json')
+      && !(target === 'safari' && SAFARI_SKIPPED_RULESETS.some((id) => path.endsWith(`${id}.json`))),
   });
   writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifestFor(target), null, 2)}\n`);
 }

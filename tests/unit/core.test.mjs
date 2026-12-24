@@ -6,10 +6,14 @@ import { dirname, join } from 'node:path';
 
 import { normalizeHost, sanitizeExceptions, exceptionRules, MAX_EXCEPTIONS } from '../../extension/core/hosts.js';
 import { computeScore, gradeFor } from '../../extension/core/score.js';
-import { CHECKS, valueMatches, watchDescriptor } from '../../extension/core/checks.js';
+import { CHECKS, GROUPS, valueMatches, watchDescriptor } from '../../extension/core/checks.js';
+import { PLAN, PLAN_AREAS, planProgress, sanitizePlanDone } from '../../extension/core/plan.js';
 import es from '../../extension/i18n/es.js';
 import en from '../../extension/i18n/en.js';
-import { parseLine, buildRuleset, buildParamsRuleset, buildGpcRuleset, TRACKING_PARAMS } from '../../tools/build-rules.mjs';
+import {
+  parseLine, buildRuleset, buildParamsRuleset, buildGpcRuleset, buildAll, buildDomainRuleset, buildHttpsRuleset,
+  parseDomainList, TRACKING_PARAMS,
+} from '../../tools/build-rules.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -145,20 +149,52 @@ test('buildRuleset agrupa, no repite y nunca bloquea la página principal', () =
 });
 
 test('las reglas incluidas en la extensión están al día con las listas', () => {
-  const generated = JSON.parse(readFileSync(join(root, 'extension', 'rules', 'params.json'), 'utf8'));
-  assert.deepEqual(generated, buildParamsRuleset());
-  assert.deepEqual(JSON.parse(readFileSync(join(root, 'extension', 'rules', 'gpc.json'), 'utf8')), buildGpcRuleset());
-  const read = (name) => readFileSync(join(root, 'lists', 'upstream', name), 'utf8');
-  const trackers = buildRuleset([
-    read('easyprivacy_trackingservers.txt'), read('easyprivacy_trackingservers_general.txt'),
-    read('easyprivacy_trackingservers_international.txt'), read('easyprivacy_trackingservers_mining.txt'),
-    read('easyprivacy_trackingservers_thirdparty.txt'),
-  ]).rules;
-  assert.deepEqual(JSON.parse(readFileSync(join(root, 'extension', 'rules', 'trackers.json'), 'utf8')), trackers);
-  const domains = new Set(trackers.flatMap((rule) => rule.condition.requestDomains));
+  const { rulesets, stats } = buildAll();
+  for (const [name, rules] of Object.entries(rulesets)) {
+    const saved = readFileSync(join(root, 'extension', 'rules', `${name}.json`), 'utf8');
+    assert.equal(saved, `${JSON.stringify(rules)}\n`, `rules/${name}.json no coincide con las listas`);
+  }
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'extension', 'rules', 'stats.json'), 'utf8')), stats);
+  const domains = new Set(rulesets.trackers.flatMap((rule) => rule.condition.requestDomains));
   for (const known of ['google-analytics.com', 'hotjar.com', 'scorecardresearch.com', 'clarity.ms']) {
     assert.ok(domains.has(known), `falta ${known}`);
   }
+  assert.ok(stats.cloaked > 100000 && stats.danger > 10000 && stats.ads > 30000);
+});
+
+test('listas de dominios sueltos y regla de HTTPS', () => {
+  assert.deepEqual(parseDomainList('# nota\n! otra\nB.com\n\na.com\nno valido\n-x.com\na.com\n'), ['a.com', 'b.com']);
+  const [cloaked] = buildDomainRuleset(['a.com\n'], { mainFrame: false });
+  assert.ok(!cloaked.condition.resourceTypes.includes('main_frame'));
+  const [danger] = buildDomainRuleset(['a.com\n'], { mainFrame: true });
+  assert.ok(danger.condition.resourceTypes.includes('main_frame'));
+  const https = buildHttpsRuleset();
+  assert.equal(https[0].action.type, 'upgradeScheme');
+  assert.equal(https[0].condition.urlFilter, '|http://');
+  assert.ok(https.slice(1).every((rule) => rule.action.type === 'allow' && rule.priority > https[0].priority));
+  assert.equal(new Set(https.map((rule) => rule.id)).size, https.length);
+});
+
+test('plan de privacidad: datos coherentes y traducidos', () => {
+  const ids = PLAN.map((item) => item.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const item of PLAN) assert.ok(PLAN_AREAS.includes(item.area));
+  for (const dict of [es, en]) {
+    assert.deepEqual(Object.keys(dict.plan.items).sort(), [...ids].sort());
+    assert.deepEqual(Object.keys(dict.plan.areas).sort(), [...PLAN_AREAS].sort());
+    for (const copy of Object.values(dict.plan.items)) {
+      for (const key of ['title', 'why', 'how']) assert.ok(copy[key].length > 5);
+    }
+  }
+  assert.deepEqual(Object.keys(es.exposure.signals).sort(), Object.keys(en.exposure.signals).sort());
+  assert.deepEqual(sanitizePlanDone(['vpn', 'vpn', 'inventado', 7, 'tor']), ['tor', 'vpn']);
+  assert.deepEqual(sanitizePlanDone('vpn'), []);
+  assert.deepEqual(planProgress(['vpn']), { done: 1, total: PLAN.length });
+});
+
+test('cada comprobación pertenece a un grupo conocido', () => {
+  for (const check of CHECKS) assert.ok(GROUPS.includes(check.group), check.id);
+  for (const check of CHECKS.filter((item) => item.group === 'extra')) assert.equal(check.level, 'extra');
 });
 
 test('las reglas de enlaces y GPC tienen la forma esperada', () => {

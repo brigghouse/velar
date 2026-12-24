@@ -16,10 +16,18 @@ Sin servidores, sin cuentas, sin telemetría y sin versión de pago.
 
 Protecciones incluidas:
 
-- Bloqueo de más de 50.000 servidores de seguimiento y de anuncios (listas EasyPrivacy y EasyList).
-- Cookies de terceros, fuga de IP por WebRTC, Privacy Sandbox de Chrome, precarga de páginas, sugerencias de búsqueda y otros ajustes del navegador.
-- Opcionales: señal Global Privacy Control y limpieza de etiquetas de seguimiento en enlaces (`utm_source`, `fbclid`, `gclid` y otras).
-- Pausa por sitio, por si una web deja de funcionar.
+- **Bloqueo** de más de 400.000 dominios, sin ver tu navegación: rastreadores y anuncios (EasyPrivacy y EasyList), rastreadores disfrazados de dominio propio (AdGuard) y webs con malware o suplantación (URLhaus y phishing-filter).
+- **Ajustes del navegador:** cookies de terceros, fuga de IP por WebRTC, protección contra webs peligrosas, precarga de páginas y avisos al pulsar enlaces.
+- **Publicidad integrada en Chrome:** temas de anuncios, anuncios sugeridos, medición y grupos de webs relacionadas.
+- **Envíos al fabricante:** sugerencias de búsqueda, corrector en la nube, páginas de error e informes ampliados.
+- **Extra, opcional:** forzar HTTPS, avisos de cookies y notificaciones, widgets sociales, señal Global Privacy Control, limpieza de etiquetas de seguimiento en enlaces (`utm_source`, `fbclid`, `gclid` y otras), página de procedencia, autocompletado y más.
+- **Pausa por sitio**, por si una web deja de funcionar.
+
+Además:
+
+- **Qué ve una web de ti.** Una prueba local que enseña los datos que cualquier página lee de tu equipo sin pedir permiso: tarjeta gráfica, tipos de letra, huella de dibujo, direcciones por WebRTC y más.
+- **Plan de privacidad.** 23 pasos que ninguna extensión puede dar por ti (DNS seguro, contraseñas, cuentas, móvil, red y datos personales), con casillas que se guardan solo en tu navegador.
+- **Informe.** Un resumen de tu revisión que puedes copiar, sin sitios ni historial.
 
 ## En qué se diferencia
 

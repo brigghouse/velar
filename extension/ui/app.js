@@ -1,19 +1,22 @@
 // Interfaz de Velar. Se construye solo con nodos y textContent:
 // nunca se inserta HTML a partir de texto, ni propio ni ajeno.
 import { api, uiLanguage } from '../core/platform.js';
-import { ALL_URLS, checkById } from '../core/checks.js';
+import { ALL_URLS, GROUPS, checkById } from '../core/checks.js';
 import { audit, fix, undo, fixAllRecommended, undoAll, setExceptions } from '../core/engine.js';
 import { computeScore } from '../core/score.js';
 import { loadState, saveState } from '../core/store.js';
 import { normalizeHost, MAX_EXCEPTIONS } from '../core/hosts.js';
+import { PLAN, PLAN_AREAS, planProgress } from '../core/plan.js';
+import { el, externalLink } from './dom.js';
+import { collectExposure, summarizeExposure } from './exposure.js';
 import es from '../i18n/es.js';
 import en from '../i18n/en.js';
 
 const DICTS = { es, en };
-const LINKS = Object.freeze({
-  eff: 'https://coveryourtracks.eff.org/',
-  code: 'https://github.com/brigghouse/velar',
-});
+const TABS = ['review', 'exposure', 'plan', 'settings'];
+const GROUP_KEYS = {
+  blocking: 'groupBlocking', browser: 'groupBrowser', adtech: 'groupAdtech', vendor: 'groupVendor', extra: 'groupExtra',
+};
 
 const mode = document.body.dataset.mode === 'full' ? 'full' : 'popup';
 const root = document.getElementById('app');
@@ -24,26 +27,13 @@ let results = [];
 let dict = es;
 let busy = false;
 let notice = null;
+let noticeKind = 'warn';
 let siteHost = null;
 let formError = null;
 let privateAllowed = true;
-
-function el(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
-    if (value === null || value === undefined || value === false) continue;
-    if (key === 'class') node.className = value;
-    else if (key === 'text') node.textContent = value;
-    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
-    else if (key === 'dataset') Object.assign(node.dataset, value);
-    else node.setAttribute(key, value === true ? '' : String(value));
-  }
-  for (const child of children.flat()) {
-    if (child === null || child === undefined || child === false) continue;
-    node.append(child);
-  }
-  return node;
-}
+let tab = 'review';
+let exposure = null;
+let exposureBusy = false;
 
 function t(key, vars = {}) {
   let text = dict.app[key] ?? key;
@@ -51,6 +41,12 @@ function t(key, vars = {}) {
     text = text.replace(`{${name}}`, String(value));
   }
   return text;
+}
+
+function fill(text, vars) {
+  let out = text;
+  for (const [name, value] of Object.entries(vars)) out = out.replace(`{${name}}`, String(value));
+  return out;
 }
 
 function pickLanguage() {
@@ -61,8 +57,8 @@ function pickLanguage() {
 async function currentSiteHost() {
   if (mode !== 'popup' || !api.tabs?.query) return null;
   try {
-    const [tab] = await api.tabs.query({ active: true, currentWindow: true });
-    return normalizeHost(tab?.url ?? '');
+    const [active] = await api.tabs.query({ active: true, currentWindow: true });
+    return normalizeHost(active?.url ?? '');
   } catch {
     return null;
   }
@@ -98,9 +94,13 @@ async function run(task) {
   render();
   try {
     const failed = await task();
-    if (Array.isArray(failed) && failed.length > 0) notice = t('errorGeneric');
+    if (Array.isArray(failed) && failed.length > 0) {
+      notice = t('errorGeneric');
+      noticeKind = 'warn';
+    }
   } catch {
     notice = t('errorGeneric');
+    noticeKind = 'warn';
   }
   busy = false;
   await refresh();
@@ -124,6 +124,7 @@ async function onFix(id) {
     }
     if (!granted) {
       notice = t('hostDenied');
+      noticeKind = 'warn';
       render();
       return;
     }
@@ -137,7 +138,7 @@ function tally(recommended) {
   const states = recommended
     .map((result) => (result.ok ? 'ok' : result.locked ? 'locked' : 'pending'))
     .sort((left, right) => order[left] - order[right]);
-  return el('ul', { class: 'tally', 'aria-hidden': 'true' }, states.map((state) => el('li', { dataset: { state } })));
+  return el('ul', { class: 'tally', 'aria-hidden': 'true' }, states.map((value) => el('li', { dataset: { state: value } })));
 }
 
 function statusOf(result) {
@@ -201,10 +202,17 @@ function itemView(result) {
   );
 }
 
-function section(title, items, intro = null) {
+function heading(title, count = null) {
+  return el('h2', {},
+    el('span', { text: title }),
+    count === null ? null : el('span', { class: 'count', text: `(${count})` }),
+  );
+}
+
+function section(title, items, intro = null, key = null) {
   if (items.length === 0) return null;
-  return el('section', { class: 'section' },
-    el('h2', {}, el('span', { text: title }), el('span', { class: 'count', text: `(${items.length})` })),
+  return el('section', { class: 'section', dataset: key ? { group: key } : {} },
+    heading(title, items.length),
     intro ? el('p', { class: 'section-intro', text: intro }) : null,
     items.map(itemView),
   );
@@ -240,6 +248,36 @@ function header() {
   );
 }
 
+function tabs() {
+  const labels = { review: t('tabReview'), exposure: t('tabExposure'), plan: t('tabPlan'), settings: t('tabSettings') };
+  return el('nav', { class: 'tabs', role: 'tablist' }, TABS.map((name) => el('button', {
+    type: 'button', role: 'tab', text: labels[name], 'aria-selected': String(tab === name), dataset: { tab: name },
+    onclick: () => {
+      tab = name;
+      history.replaceState(null, '', `#${name}`);
+      render();
+      if (name === 'exposure' && !exposure) runExposure();
+    },
+  })));
+}
+
+function buildReport(summary) {
+  const lines = [
+    `${t('reportTitle')} ${api.runtime.getManifest().version}`,
+    `${summary.score} / 100. ${t('scoreCaption', { done: summary.done, count: summary.count })}`,
+    '',
+  ];
+  const shown = results.filter((result) => result.available);
+  const titled = (list) => list.map((result) => `  ${dict.checks[result.id].title}`);
+  const ok = shown.filter((result) => result.level === 'recommended' && result.ok);
+  const pending = shown.filter((result) => result.level === 'recommended' && !result.ok);
+  const extra = shown.filter((result) => result.level === 'extra' && result.ok);
+  lines.push(`${t('reportProtected')} (${ok.length})`, ...titled(ok), '');
+  lines.push(`${t('reportPending')} (${pending.length})`, ...titled(pending), '');
+  lines.push(`${t('reportExtraOn')} (${extra.length})`, ...titled(extra));
+  return lines.join('\n');
+}
+
 function scoreCard(summary, anyUndo, recommended) {
   const title = { high: t('scoreHigh'), medium: t('scoreMedium'), low: t('scoreLow') }[summary.grade];
   return el('section', { class: 'score', dataset: { grade: summary.grade, score: String(summary.score) } },
@@ -247,7 +285,7 @@ function scoreCard(summary, anyUndo, recommended) {
     tally(recommended),
     el('p', { class: 'score-caption', text: t('scoreCaption', { done: summary.done, count: summary.count }) }),
     el('p', { class: 'score-note', text: t('scoreNote') }),
-    summary.pending > 0 || anyUndo ? el('div', { class: 'actions' },
+    el('div', { class: 'actions' },
       summary.pending > 0 ? el('button', {
         class: 'btn primary wide', type: 'button', disabled: busy,
         text: busy ? t('working') : t('fixAll'), dataset: { action: 'fix-all' },
@@ -261,7 +299,21 @@ function scoreCard(summary, anyUndo, recommended) {
         class: 'btn quiet', type: 'button', disabled: busy, text: t('undoAll'),
         dataset: { action: 'undo-all' }, onclick: () => run(() => undoAll()),
       }) : null,
-    ) : null,
+      mode === 'full' ? el('button', {
+        class: 'btn quiet', type: 'button', text: t('copyReport'), dataset: { action: 'copy-report' },
+        onclick: async () => {
+          try {
+            await navigator.clipboard.writeText(buildReport(summary));
+            notice = t('reportCopied');
+            noticeKind = 'info';
+          } catch {
+            notice = t('errorGeneric');
+            noticeKind = 'warn';
+          }
+          render();
+        },
+      }) : null,
+    ),
   );
 }
 
@@ -310,7 +362,7 @@ function exceptionsCard() {
     if (event.key === 'Enter') add();
   });
   return el('section', { class: 'section', dataset: { block: 'exceptions' } },
-    el('h2', {}, el('span', { text: t('exceptionsTitle') })),
+    heading(t('exceptionsTitle')),
     el('div', { class: 'prose' },
       el('p', { text: t('exceptionsIntro') }),
       state.exceptions.length === 0
@@ -329,64 +381,173 @@ function exceptionsCard() {
   );
 }
 
-function externalLink(href, label) {
-  return el('a', { href, target: '_blank', rel: 'noopener noreferrer', text: label });
-}
-
 function infoCards() {
   return [
     el('section', { class: 'section' },
-      el('h2', {}, el('span', { text: t('limitsTitle') })),
+      heading(t('limitsTitle')),
       el('div', { class: 'prose' }, el('ul', {}, dict.app.limits.map((line) => el('li', { text: line })))),
     ),
     privateAllowed ? null : el('section', { class: 'section' },
-      el('h2', {}, el('span', { text: t('privateTitle') })),
+      heading(t('privateTitle')),
       el('div', { class: 'prose' }, el('p', { text: t('privateOff') })),
     ),
     el('section', { class: 'section' },
-      el('h2', {}, el('span', { text: t('verifyTitle') })),
+      heading(t('verifyTitle')),
       el('div', { class: 'prose' },
         el('p', { text: t('verifyText') }),
         el('ul', {},
-          el('li', {}, externalLink(LINKS.eff, t('verifyEff'))),
-          el('li', {}, externalLink(LINKS.code, t('verifyCode'))),
+          el('li', {}, externalLink('eff', t('verifyEff'))),
+          el('li', {}, externalLink('code', t('verifyCode'))),
         ),
       ),
     ),
   ];
 }
 
-function render() {
-  const shown = results.filter((result) => result.available);
-  const hidden = results.length - shown.length;
-  const recommended = shown.filter((result) => result.level === 'recommended');
-  const pending = recommended.filter((result) => !result.ok && !result.locked);
-  const locked = recommended.filter((result) => !result.ok && result.locked);
-  const done = recommended.filter((result) => result.ok);
-  const extra = shown.filter((result) => result.level === 'extra');
-  const summary = computeScore(results);
-  const anyUndo = shown.some((result) => result.canUndo);
+// ---------- Qué ve una web ----------
+async function runExposure() {
+  if (exposureBusy) return;
+  exposureBusy = true;
+  render();
+  try {
+    exposure = await collectExposure();
+  } catch {
+    exposure = [];
+  }
+  exposureBusy = false;
+  render();
+}
 
-  const view = [
-    header(),
-    mode === 'full' && !state.onboarded && summary.pending > 0
+function exposureValue(signal) {
+  const map = { masked: 'valueMasked', none: 'valueNone', on: 'valueOn', off: 'valueOff' };
+  return map[signal.value] ? dict.exposure[map[signal.value]] : signal.value;
+}
+
+function exposureView() {
+  const texts = dict.exposure;
+  const levels = { high: texts.levelHigh, medium: texts.levelMedium, low: texts.levelLow, good: texts.levelGood };
+  const summary = exposure ? summarizeExposure(exposure) : null;
+  return el('section', { class: 'section', dataset: { block: 'exposure' } },
+    el('h1', { class: 'page-title', text: texts.title }),
+    el('p', { class: 'lead', text: texts.intro }),
+    el('p', { class: 'section-intro', text: texts.local }),
+    exposureBusy || !exposure
+      ? el('p', { class: 'banner info', text: texts.running })
+      : [
+        el('p', { class: 'score-caption', dataset: { block: 'exposure-summary' }, text: fill(texts.summary, summary) }),
+        el('div', { class: 'signals' }, exposure.map((signal) => el('article', {
+          class: 'signal', dataset: { signal: signal.id, level: signal.level },
+        },
+        el('h3', { class: 'signal-label', text: texts.signals[signal.id]?.label ?? signal.id }),
+        el('p', { class: 'signal-value', text: exposureValue(signal) }),
+        el('p', { class: 'item-state', text: `${levels[signal.level]}. ${texts.signals[signal.id]?.why ?? ''}` }),
+        ))),
+        el('p', { class: 'prose', text: texts.advice }),
+        el('div', { class: 'actions' },
+          el('button', { class: 'btn', type: 'button', text: texts.run, dataset: { action: 'exposure-run' }, onclick: runExposure }),
+          externalLink('eff', t('verifyEff')),
+        ),
+      ],
+  );
+}
+
+// ---------- Plan de privacidad ----------
+function planView() {
+  const texts = dict.plan;
+  const progress = planProgress(state.plan);
+  const toggle = async (id) => {
+    const next = state.plan.includes(id) ? state.plan.filter((item) => item !== id) : [...state.plan, id];
+    await saveState({ plan: next });
+    await refresh();
+  };
+  return el('section', { class: 'section', dataset: { block: 'plan' } },
+    el('h1', { class: 'page-title', text: texts.title }),
+    el('p', { class: 'lead', text: texts.intro }),
+    el('p', { class: 'score-caption', dataset: { block: 'plan-progress' }, text: fill(texts.progress, progress) }),
+    PLAN_AREAS.map((area) => el('section', { class: 'section' },
+      heading(texts.areas[area]),
+      PLAN.filter((item) => item.area === area).map((item) => {
+        const copy = texts.items[item.id];
+        const done = state.plan.includes(item.id);
+        return el('article', { class: 'item step', dataset: { step: item.id, done: String(done) } },
+          el('button', {
+            class: 'box check', type: 'button', role: 'checkbox', 'aria-checked': String(done),
+            'aria-label': copy.title, text: done ? '\u2713' : '', onclick: () => toggle(item.id),
+          }),
+          el('div', {},
+            el('h3', { class: 'item-title', text: copy.title }),
+            el('p', { class: 'item-state', text: copy.why }),
+            el('details', { class: 'more' },
+              el('summary', { text: texts.how }),
+              el('p', { class: 'how', text: copy.how }),
+              item.link ? el('p', { class: 'how' }, externalLink(item.link, texts.open)) : null,
+            ),
+          ),
+        );
+      }),
+    )),
+  );
+}
+
+// ---------- Revisión ----------
+function reviewView(shown, summary, anyUndo) {
+  const recommended = shown.filter((result) => result.level === 'recommended');
+  if (mode === 'popup') {
+    const pending = recommended.filter((result) => !result.ok && !result.locked);
+    const locked = recommended.filter((result) => !result.ok && result.locked);
+    const done = recommended.filter((result) => result.ok);
+    return [
+      scoreCard(summary, anyUndo, recommended),
+      notice ? el('p', { class: `banner ${noticeKind}`, role: 'alert', text: notice }) : null,
+      state.drift.length > 0 ? el('p', { class: 'banner', dataset: { block: 'drift' }, text: t('driftBanner') }) : null,
+      siteCard(),
+      section(t('sectionPending'), pending),
+      section(t('sectionLocked'), locked),
+      collapsed(t('sectionDone'), done),
+    ];
+  }
+  const byGroup = (group) => shown
+    .filter((result) => (checkById(result.id).group ?? 'browser') === group)
+    .sort((left, right) => Number(left.ok) - Number(right.ok));
+  return [
+    !state.onboarded && summary.pending > 0
       ? el('section', { class: 'welcome' },
         el('h1', { text: t('welcomeTitle') }),
         el('p', { text: t('welcomeText') }))
       : null,
     scoreCard(summary, anyUndo, recommended),
-    notice ? el('p', { class: 'banner', role: 'alert', text: notice }) : null,
+    notice ? el('p', { class: `banner ${noticeKind}`, role: 'alert', text: notice }) : null,
     state.drift.length > 0 ? el('p', { class: 'banner', dataset: { block: 'drift' }, text: t('driftBanner') }) : null,
-    siteCard(),
-    section(t('sectionPending'), pending),
-    section(t('sectionLocked'), locked),
-    mode === 'popup' ? collapsed(t('sectionDone'), done) : section(t('sectionDone'), done),
-    mode === 'popup' ? null : section(t('sectionExtra'), extra, t('extraIntro')),
-    mode === 'full' ? exceptionsCard() : null,
-    mode === 'full' ? infoCards() : null,
+    GROUPS.map((group) => section(t(GROUP_KEYS[group]), byGroup(group), group === 'extra' ? t('extraIntro') : null, group)),
+  ];
+}
+
+function settingsView(hidden) {
+  return [
+    exceptionsCard(),
+    infoCards(),
+    hidden > 0 ? el('p', { class: 'section-intro', text: t('unavailable', { count: hidden }) }) : null,
+  ];
+}
+
+function render() {
+  const shown = results.filter((result) => result.available);
+  const hidden = results.length - shown.length;
+  const summary = computeScore(results);
+  const anyUndo = shown.some((result) => result.canUndo);
+
+  let body;
+  if (mode === 'popup' || tab === 'review') body = reviewView(shown, summary, anyUndo);
+  else if (tab === 'exposure') body = exposureView();
+  else if (tab === 'plan') body = planView();
+  else body = settingsView(hidden);
+
+  const view = [
+    header(),
+    mode === 'full' ? tabs() : null,
+    body,
     el('footer', { class: 'foot' },
       el('p', { text: t('footerNoData') }),
-      hidden > 0 && mode === 'full' ? el('p', { text: t('unavailable', { count: hidden }) }) : null,
       el('div', { class: 'row' },
         el('span', { text: `${t('version')} ${api.runtime.getManifest().version}` }),
         mode === 'popup'
@@ -398,11 +559,14 @@ function render() {
       ),
     ),
   ];
-  root.replaceChildren(...view.flat().filter(Boolean));
+  root.replaceChildren(...view.flat(Infinity).filter(Boolean));
   root.dataset.ready = 'true';
+  root.dataset.tab = tab;
 }
 
 async function start() {
+  const wanted = location.hash.slice(1);
+  if (mode === 'full' && TABS.includes(wanted)) tab = wanted;
   siteHost = await currentSiteHost();
   try {
     if (api.extension?.isAllowedIncognitoAccess) privateAllowed = await api.extension.isAllowedIncognitoAccess();
@@ -410,6 +574,7 @@ async function start() {
     privateAllowed = true;
   }
   await refresh();
+  if (tab === 'exposure') runExposure();
 }
 
 start();

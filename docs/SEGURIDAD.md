@@ -32,7 +32,8 @@ Una extensión de privacidad mal hecha empeora las cosas. Estas son las amenazas
 | Inyección de código en la interfaz | La interfaz se construye con nodos y `textContent`. No se usa `innerHTML`, `eval` ni código en línea. |
 | Entrada maliciosa en «sitios en pausa» | Validación estricta: solo dominios o IPv4, máximo 200, sin credenciales, comodines ni esquemas raros. |
 | Reglas que redirijan a otro sitio | Las reglas solo bloquean, quitan parámetros o añaden la cabecera `Sec-GPC`. Una prueba lo verifica regla por regla. |
-| Lista de bloqueo manipulada | Las listas viajan dentro de cada versión, se guardan en el repositorio y la integración continua comprueba que las reglas salen exactamente de ellas. |
+| Lista de bloqueo manipulada | Las listas viajan dentro de cada versión, se guardan en el repositorio y la integración continua comprueba que las reglas salen exactamente de ellas. La descarga solo acepta dos servidores, se detiene si una lista cambia más de un 25 % y apunta su suma SHA-256. |
+| Prueba «qué ve una web» que filtre datos | Se ejecuta dentro de la extensión, no guarda nada y la conexión de prueba de WebRTC se crea sin servidores. Una prueba automática lo verifica. |
 | Dependencia comprometida | La extensión no tiene dependencias. Las pruebas usan solo Playwright, con versión fijada. Las acciones de GitHub van fijadas por hash. |
 | Actualización maliciosa | Riesgo que no desaparece: quien controle la cuenta de la tienda puede publicar otra cosa. Se reduce con verificación en dos pasos, compilaciones reproducibles y sumas SHA-256 publicadas. |
 | Cambios que el usuario no entiende | Nada se activa al instalar. Todo se puede deshacer y, al desinstalar, el navegador recupera sus valores. |
@@ -46,7 +47,7 @@ Una extensión de privacidad mal hecha empeora las cosas. Estas son las amenazas
 2. No hay `host_permissions`, `content_scripts`, `web_accessible_resources` ni `externally_connectable`.
 3. Ningún conjunto de reglas está activo al instalar.
 4. El código no contiene `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `eval`, `innerHTML` ni API invasivas.
-5. Las únicas direcciones externas son dos enlaces que solo se abren si el usuario los pulsa.
+5. Las únicas direcciones externas son siete enlaces declarados, que solo se abren si el usuario los pulsa.
 6. En un Chromium real, la extensión no hace ninguna petición externa durante todo el ciclo de uso.
 7. En un Chromium real, un intento deliberado de conexión desde la interfaz y desde el servicio de fondo es bloqueado por la política de contenido.
 8. «Deshacer todo» deja todos los ajustes fuera del control de Velar y el almacenamiento limpio.

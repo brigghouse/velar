@@ -11,6 +11,9 @@ Velar guarda en tu propio navegador, y solo ahí:
 - El idioma que eliges.
 - Los sitios que pones en pausa.
 - Qué ajustes has arreglado, para avisarte si vuelven a cambiar.
+- Qué pasos del plan de privacidad has marcado como hechos.
+
+La prueba «qué ve una web» lee datos de tu equipo para enseñártelos. No los guarda ni los envía.
 
 En iPhone, la app guarda además qué puntos de la guía has marcado como revisados. Se queda en el dispositivo.
 

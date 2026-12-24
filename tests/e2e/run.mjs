@@ -109,7 +109,7 @@ try {
   await waitIdle(page);
   assert.equal(Number(await page.getAttribute('.score', 'data-score')), 100);
   const enabled = await worker.evaluate(() => chrome.declarativeNetRequest.getEnabledRulesets());
-  assert.deepEqual(enabled.sort(), ['ads', 'trackers']);
+  assert.deepEqual(enabled.sort(), ['ads', 'cloaked', 'danger', 'trackers']);
 
   const settings = await worker.evaluate(async () => {
     const wanted = {
@@ -149,6 +149,14 @@ try {
   assert.deepEqual(await outcome(worker, { url: 'https://es.wikipedia.org/static/a.js', initiator: 'https://ejemplo.com', type: 'script' }), []);
   step('las reglas bloquean rastreadores de terceros y dejan pasar lo demás');
 
+  const lists = (name) => JSON.parse(readFileSync(join(dist, 'rules', `${name}.json`), 'utf8'))[0].condition.requestDomains;
+  const dangerous = lists('danger')[0];
+  const disguised = lists('cloaked').find((domain) => domain.split('.').length >= 3);
+  assert.deepEqual(await outcome(worker, { url: `https://${dangerous}/`, type: 'main_frame' }), ['danger']);
+  assert.deepEqual(await outcome(worker, { url: `https://${disguised}/t.js`, initiator: `https://${disguised.split('.').slice(1).join('.')}`, type: 'script' }), ['cloaked']);
+  assert.deepEqual(await outcome(worker, { url: `https://${disguised}/`, type: 'main_frame' }), []);
+  step('se bloquean webs peligrosas enteras y rastreadores disfrazados de dominio propio');
+
   const site = await context.newPage();
   const failures = [];
   site.on('requestfailed', (request) => failures.push({ url: request.url(), error: request.failure()?.errorText }));
@@ -161,6 +169,11 @@ try {
   step('en una página real el navegador corta la petición al rastreador');
 
   // ---------- 4. Sitios en pausa ----------
+  const goTab = async (target, name) => {
+    await target.click(`.tabs [data-tab="${name}"]`);
+    await target.waitForSelector(`#app[data-tab="${name}"]`);
+  };
+  await goTab(page, 'settings');
   await page.fill('input[name="host"]', 'javascript:alert(1)');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.error');
@@ -189,15 +202,52 @@ try {
   assert.equal((await worker.evaluate(() => chrome.declarativeNetRequest.getDynamicRules())).length, 0);
   step('pausar un sitio desactiva el bloqueo solo ahí y se puede revertir');
 
+  // ---------- Qué ve una web ----------
+  await goTab(page, 'exposure');
+  await page.waitForSelector('[data-block="exposure-summary"]', { timeout: 10000 });
+  const signalIds = await page.locator('.signal').evaluateAll((nodes) => nodes.map((node) => node.dataset.signal));
+  assert.ok(signalIds.length >= 9, `pocas señales: ${signalIds.join(', ')}`);
+  for (const expected of ['userAgent', 'timezone', 'screen', 'canvas', 'gpc']) assert.ok(signalIds.includes(expected), `falta ${expected}`);
+  await page.screenshot({ path: join(shots, 'exposicion.png'), fullPage: true });
+  step(`«qué ve una web» lee ${signalIds.length} datos del equipo sin salir del navegador`);
+
+  // ---------- Plan de privacidad ----------
+  await goTab(page, 'plan');
+  const stepsTotal = await page.locator('.step').count();
+  assert.ok(stepsTotal >= 20);
+  await page.click('[data-step="secureDns"] button.check');
+  await page.waitForSelector('[data-step="secureDns"][data-done="true"]');
+  await page.reload();
+  await page.waitForSelector('#app[data-ready="true"][data-tab="plan"]');
+  assert.equal(await page.getAttribute('[data-step="secureDns"]', 'data-done'), 'true');
+  await page.screenshot({ path: join(shots, 'plan.png'), fullPage: true });
+  await page.click('[data-step="secureDns"] button.check');
+  await page.waitForSelector('[data-step="secureDns"][data-done="false"]');
+  step(`el plan de privacidad tiene ${stepsTotal} pasos y recuerda los marcados`);
+
+  // ---------- Informe ----------
+  await goTab(page, 'review');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: `chrome-extension://${id}` }).catch(() => {});
+  await page.click('[data-action="copy-report"]');
+  await page.waitForSelector('.banner.info');
+  const copied = await page.evaluate(() => navigator.clipboard.readText()).catch(() => null);
+  if (copied !== null) {
+    assert.match(copied, /Velar/);
+    assert.match(copied, /100 \/ 100/);
+    assert.ok(!copied.includes('127.0.0.1'), 'el informe no debe contener sitios del usuario');
+  }
+  step('el informe se copia y no incluye sitios ni historial');
+
   // ---------- 5. Vigilancia de cambios ----------
   await worker.evaluate(() => chrome.privacy.websites.hyperlinkAuditingEnabled.set({ value: true }));
   await page.waitForFunction(async () => (await chrome.action.getBadgeText({})) === '!', null, { timeout: 5000 });
   await page.reload();
   await page.waitForSelector('#app[data-ready="true"]');
+  await goTab(page, 'review');
   assert.equal(await page.locator('[data-block="drift"]').count(), 1);
-  assert.equal(await page.getAttribute('[data-id="hyperlinkAuditing"]', 'data-status'), 'pending');
+  assert.equal(await page.getAttribute('article[data-id="hyperlinkAuditing"]', 'data-status'), 'pending');
   await page.click('[data-action="fix"][data-id="hyperlinkAuditing"]');
-  await page.waitForSelector('[data-id="hyperlinkAuditing"][data-status="ok"]');
+  await page.waitForSelector('article[data-id="hyperlinkAuditing"][data-status="ok"]');
   await waitIdle(page);
   assert.equal(await page.evaluate(() => chrome.action.getBadgeText({})), '');
   step('si un ajuste arreglado vuelve a cambiar, Velar avisa y permite repararlo');
@@ -217,11 +267,28 @@ try {
   await dark.close();
   step('la ventana emergente funciona en claro, oscuro, español e inglés');
 
+  // ---------- Extra sin permisos ----------
+  for (const checkId of ['https', 'annoyances', 'social']) {
+    await page.click(`[data-action="fix"][data-id="${checkId}"]`);
+    await page.waitForSelector(`article[data-id="${checkId}"][data-status="ok"]`);
+    await waitIdle(page);
+  }
+  assert.equal(await worker.evaluate(() => chrome.permissions.contains({ origins: ['<all_urls>'] })), false);
+  assert.deepEqual(await outcome(worker, { url: 'http://ejemplo.com/', type: 'main_frame' }), ['https']);
+  assert.deepEqual(await outcome(worker, { url: 'https://ejemplo.com/', type: 'main_frame' }), []);
+  const stillLocal = await context.newPage();
+  const local = await stillLocal.goto(`${origin}/local`);
+  assert.equal(local.status(), 200, 'la red local debe seguir funcionando por HTTP');
+  assert.ok(stillLocal.url().startsWith('http://127.0.0.1'));
+  await stillLocal.close();
+  step('extra sin permisos: HTTPS forzado (salvo red local), avisos de cookies y widgets sociales');
+
   // ---------- 7. Deshacer ----------
+  await page.goto(`chrome-extension://${id}/ui/options.html#review`);
   await page.reload();
-  await page.waitForSelector('#app[data-ready="true"]');
+  await page.waitForSelector('#app[data-ready="true"][data-tab="review"]');
   await page.click('[data-action="undo"][data-id="thirdPartyCookies"]');
-  await page.waitForSelector('[data-id="thirdPartyCookies"][data-status="pending"]');
+  await page.waitForSelector('article[data-id="thirdPartyCookies"][data-status="pending"]');
   await waitIdle(page);
   const cookies = await worker.evaluate(() => chrome.privacy.websites.thirdPartyCookiesAllowed.get({}));
   assert.equal(cookies.levelOfControl, 'controllable_by_this_extension');
@@ -282,7 +349,7 @@ try {
   const full = await openUi(extra.context, extra.id, 'options.html', { viewport: { width: 900, height: 1100 } });
   for (const checkId of ['gpc', 'params']) {
     await full.click(`[data-action="fix"][data-id="${checkId}"]`);
-    await full.waitForSelector(`[data-id="${checkId}"][data-status="ok"]`);
+    await full.waitForSelector(`article[data-id="${checkId}"][data-status="ok"]`);
     await waitIdle(full);
   }
   seen.length = 0;
@@ -296,7 +363,7 @@ try {
   step('extra: se quitan las etiquetas de seguimiento y se envía la señal GPC (comprobado en el servidor)');
 
   await full.click('[data-action="undo"][data-id="gpc"]');
-  await full.waitForSelector('[data-id="gpc"][data-status="off"]');
+  await full.waitForSelector('article[data-id="gpc"][data-status="off"]');
   await waitIdle(full);
   seen.length = 0;
   await visit.goto(`${origin}/otra`);

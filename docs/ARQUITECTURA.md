@@ -12,9 +12,11 @@ extension/            Lo que se ejecuta en el navegador, sin paso de empaquetado
     engine.js         Revisar, arreglar, deshacer y sitios en pausa
     hosts.js          Validación de dominios y reglas de pausa
     score.js          Puntuación
+    plan.js           Pasos del plan de privacidad
     store.js          Estado local
   i18n/               Textos en español e inglés
   ui/                 Interfaz (ventana emergente y página completa comparten código)
+    exposure.js       Prueba local «qué ve una web»
   rules/              Reglas declarativas generadas desde lists/upstream
   fonts/, icons/      Tipografía Archivo e iconos
 lists/upstream/       Copia de las listas EasyList y EasyPrivacy usadas

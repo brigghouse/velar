@@ -2,6 +2,7 @@
 // No hay sincronización, cuentas ni copia en ningún servidor.
 import { api } from './platform.js';
 import { sanitizeExceptions } from './hosts.js';
+import { sanitizePlanDone } from './plan.js';
 
 const DEFAULTS = Object.freeze({
   lang: null,
@@ -9,6 +10,7 @@ const DEFAULTS = Object.freeze({
   exceptions: [],
   watch: {},
   drift: [],
+  plan: [],
 });
 
 export async function loadState() {
@@ -19,6 +21,7 @@ export async function loadState() {
   state.exceptions = sanitizeExceptions(state.exceptions);
   state.watch = isPlainObject(state.watch) ? state.watch : {};
   state.drift = Array.isArray(state.drift) ? state.drift.filter((id) => typeof id === 'string') : [];
+  state.plan = sanitizePlanDone(state.plan);
   return state;
 }
 

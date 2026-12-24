@@ -1,5 +1,21 @@
 # Cambios
 
+## 0.2.0 (24 de diciembre de 2026)
+
+- Rastreadores disfrazados de dominio propio: más de 300.000 dominios de la lista de AdGuard.
+- Webs con malware o suplantación: más de 35.000 dominios de URLhaus y phishing-filter. Es la única lista que bloquea la página entera.
+- Nuevas protecciones extra sin permisos: forzar HTTPS (salvo red local), avisos de cookies y notificaciones, widgets sociales.
+- Nuevos ajustes: protección del navegador contra webs peligrosas, página de procedencia, autocompletado de direcciones y tarjetas, oferta de traducción, identificador de contenido protegido y aislamiento por web en Firefox.
+- «Qué ve una web de ti»: prueba local de 14 datos que forman la huella digital.
+- Plan de privacidad con 23 pasos en cinco áreas.
+- Informe copiable de la revisión.
+- La página completa se organiza en cuatro pestañas y las comprobaciones se agrupan por tema.
+- Listas regionales de anuncios en español.
+- La variante de Safari no incluye la lista de rastreadores disfrazados por su tamaño.
+- Herramienta de actualización de listas con origen permitido, límite de cambio y sumas SHA-256.
+- 29 pruebas unitarias y de seguridad y 21 pasos de prueba en un Chromium real.
+- La app de iPhone compila y se abre en el simulador.
+
 ## 0.1.0 (24 de diciembre de 2026)
 
 Primera versión.

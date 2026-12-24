@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { DOMAIN_RULESETS, LIST_RULESETS, SOURCES } from './sources.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -90,6 +91,45 @@ export function buildRuleset(texts) {
   return { rules, accepted, skipped };
 }
 
+// Listas con un dominio por línea (comentarios con "#" o "!").
+export function parseDomainList(text) {
+  const domains = new Set();
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim().toLowerCase();
+    if (!line || line.startsWith('#') || line.startsWith('!')) continue;
+    if (DOMAIN_RE.test(line)) domains.add(line);
+  }
+  return [...domains].sort();
+}
+
+export function buildDomainRuleset(texts, { mainFrame }) {
+  const domains = [...new Set(texts.flatMap(parseDomainList))].sort();
+  const resourceTypes = mainFrame ? ['main_frame', ...ALL_TYPES] : ALL_TYPES;
+  return [{ id: 1, priority: 1, action: { type: 'block' }, condition: { requestDomains: domains, resourceTypes } }];
+}
+
+// Pasa a HTTPS todo lo que vaya por HTTP, salvo el propio equipo y la red local.
+export function buildHttpsRuleset() {
+  const everything = ['main_frame', ...ALL_TYPES];
+  const local = ['|http://localhost', '|http://127.', '|http://10.', '|http://192.168.', '|http://[', '|http://172.16.', '|http://172.17.', '|http://172.18.', '|http://172.19.', '|http://172.2', '|http://172.30.', '|http://172.31.', '|http://169.254.'];
+  const rules = local.map((urlFilter, index) => ({
+    id: index + 2,
+    priority: 2,
+    action: { type: 'allow' },
+    condition: { urlFilter, resourceTypes: everything },
+  }));
+  rules.push({
+    id: rules.length + 2,
+    priority: 2,
+    action: { type: 'allow' },
+    condition: { requestDomains: ['local', 'lan', 'internal', 'home.arpa', 'test', 'localhost'], resourceTypes: everything },
+  });
+  return [
+    { id: 1, priority: 1, action: { type: 'upgradeScheme' }, condition: { urlFilter: '|http://', resourceTypes: everything } },
+    ...rules,
+  ];
+}
+
 // Parámetros de seguimiento que se quitan de las direcciones.
 export const TRACKING_PARAMS = [
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
@@ -144,20 +184,29 @@ function write(name, rules) {
   writeFileSync(join(root, 'extension', 'rules', name), `${JSON.stringify(rules)}\n`);
 }
 
+// Construye en memoria todos los conjuntos de reglas a partir de lists/upstream.
+export function buildAll(reader = read) {
+  const out = {};
+  const stats = {};
+  for (const ruleset of LIST_RULESETS) {
+    const sources = SOURCES.filter((source) => source.ruleset === ruleset);
+    const texts = sources.map((source) => reader(source.file));
+    if (DOMAIN_RULESETS[ruleset]) {
+      out[ruleset] = buildDomainRuleset(texts, DOMAIN_RULESETS[ruleset]);
+    } else {
+      out[ruleset] = buildRuleset(texts).rules;
+    }
+    stats[ruleset] = out[ruleset].reduce((n, rule) => n + rule.condition.requestDomains.length, 0);
+  }
+  out.params = buildParamsRuleset();
+  out.gpc = buildGpcRuleset();
+  out.https = buildHttpsRuleset();
+  return { rulesets: out, stats };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const trackers = buildRuleset([
-    read('easyprivacy_trackingservers.txt'),
-    read('easyprivacy_trackingservers_general.txt'),
-    read('easyprivacy_trackingservers_international.txt'),
-    read('easyprivacy_trackingservers_mining.txt'),
-    read('easyprivacy_trackingservers_thirdparty.txt'),
-  ]);
-  const ads = buildRuleset([read('easylist_adservers.txt')]);
-  write('trackers.json', trackers.rules);
-  write('ads.json', ads.rules);
-  write('params.json', buildParamsRuleset());
-  write('gpc.json', buildGpcRuleset());
-  const count = (set) => set.rules.reduce((n, r) => n + r.condition.requestDomains.length, 0);
-  console.log(`trackers: ${count(trackers)} dominios en ${trackers.rules.length} reglas (${trackers.skipped} descartadas)`);
-  console.log(`ads: ${count(ads)} dominios en ${ads.rules.length} reglas (${ads.skipped} descartadas)`);
+  const { rulesets, stats } = buildAll();
+  for (const [name, rules] of Object.entries(rulesets)) write(`${name}.json`, rules);
+  writeFileSync(join(root, 'extension', 'rules', 'stats.json'), `${JSON.stringify(stats)}\n`);
+  for (const [name, count] of Object.entries(stats)) console.log(`${name}: ${count} dominios`);
 }

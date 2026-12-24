@@ -177,3 +177,32 @@ a { color: var(--stamp); font-weight: 600; text-underline-offset: 3px; }
 /* Pie */
 .foot { margin-top: 24px; padding-top: 12px; border-top: 2px solid var(--ink); color: var(--pencil); font-size: 12px; display: grid; gap: 6px; }
 .foot .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+/* Pestañas de la página completa */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 12px 0 0; }
+.tabs button {
+  appearance: none; border: 0; background: transparent; cursor: pointer; color: var(--pencil);
+  font: 800 17px/1.2 var(--type); font-stretch: 68%; padding: 6px 0; border-bottom: 3px solid transparent;
+}
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--marker); }
+
+.page-title { font: 800 34px/1.02 var(--type); font-stretch: 68%; letter-spacing: -0.012em; max-width: 20ch; text-wrap: balance; }
+.lead { color: var(--pencil); font-size: 16px; line-height: 1.5; max-width: 58ch; margin-top: 10px; }
+.banner.info { background: transparent; border: 1.5px solid var(--ink); color: var(--ink); }
+
+/* Qué ve una web */
+.signals { margin-top: 12px; border-top: 1.5px solid var(--ink); }
+.signal { display: grid; grid-template-columns: minmax(150px, 1fr) 2fr; column-gap: 18px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.signal-label { font: 700 14px/1.35 var(--type); }
+.signal-value { font: 600 14px/1.35 var(--type); overflow-wrap: anywhere; }
+.signal[data-level="high"] .signal-value { background: var(--marker); color: var(--marker-ink); padding: 1px 4px; margin-left: -4px; width: fit-content; }
+.signal[data-level="good"] .signal-value { color: var(--stamp); }
+.signal .item-state { grid-column: 2; }
+@media (max-width: 560px) { .signal { grid-template-columns: 1fr; } .signal .item-state { grid-column: 1; } }
+
+/* Plan de privacidad */
+button.box.check { appearance: none; padding: 0; cursor: pointer; background: transparent; border-radius: 0; }
+.step[data-done="true"] button.box.check { background: var(--stamp); border-color: var(--stamp); }
+.step[data-done="true"] .item-title { color: var(--pencil); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.how { margin-top: 8px; max-width: 62ch; }
+@media (pointer: coarse) { button.box.check { width: 26px; height: 26px; } }

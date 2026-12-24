@@ -1,6 +1,6 @@
 # Ficha para Chrome Web Store
 
-Última actualización: 24 de diciembre de 2026. Versión 0.1.0. Estado: sin enviar.
+Última actualización: 24 de diciembre de 2026. Versión 0.2.0. Estado: sin enviar.
 
 ## Nombre
 
@@ -18,7 +18,9 @@ Qué hace:
 • Revisa cookies de terceros, fugas de IP en videollamadas, temas de anuncios, precarga de páginas y otros ajustes.
 • Explica cada punto: qué pasa, quién lo ve, qué cambia si lo arreglas y qué puede fallar.
 • Arregla cada punto con un clic, o todos a la vez.
-• Bloquea las conexiones con más de 50.000 servidores de seguimiento y de anuncios.
+• Bloquea las conexiones con más de 400.000 dominios de seguimiento, anuncios, rastreadores disfrazados y webs con malware o suplantación.
+• Enseña qué datos de tu equipo puede leer cualquier web.
+• Incluye un plan de privacidad de 23 pasos.
 • Deshace cualquier cambio y deja el navegador como estaba.
 • Te avisa si una actualización revierte un ajuste.
 • Permite poner en pausa un sitio si deja de funcionar.
@@ -70,3 +72,4 @@ Código remoto: no se usa. Todo el código y todas las listas van dentro del paq
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
 | 0.1.0 | 24/12/2026 | Primera versión. |
+| 0.2.0 | 24/12/2026 | Más listas, más ajustes, «qué ve una web», plan de privacidad e informe. |

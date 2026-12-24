@@ -22,6 +22,15 @@ export async function hostAccessGranted() {
   }
 }
 
+// Algunas variantes (Safari) no llevan todos los conjuntos de reglas.
+function shippedRulesets() {
+  try {
+    return api.runtime.getManifest().declarative_net_request.rule_resources.map((item) => item.id);
+  } catch {
+    return [];
+  }
+}
+
 async function enabledRulesets() {
   if (!hasRulesApi()) return [];
   try {
@@ -38,7 +47,7 @@ export async function evaluate(check, context = {}) {
     available: false, ok: false, mine: false, canFix: false, canUndo: false, locked: false,
   };
   if (check.kind === 'ruleset') {
-    if (!hasRulesApi()) return base;
+    if (!hasRulesApi() || !shippedRulesets().includes(check.ruleset)) return base;
     const enabled = (context.rulesets ?? (await enabledRulesets())).includes(check.ruleset);
     const granted = check.needsHost ? (context.hostGranted ?? (await hostAccessGranted())) : true;
     const ok = enabled && granted;

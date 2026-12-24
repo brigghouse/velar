@@ -2,6 +2,8 @@
 
 Copia local de las listas con las que se generan las reglas. Se guardan en el repositorio para que cualquiera pueda comprobar que las reglas publicadas salen exactamente de aquí.
 
+El catálogo que manda es `tools/sources.mjs`. Esta tabla resume las listas originales de EasyList; las demás (AdGuard, malware, cookies, redes sociales) están descritas en [THIRD-PARTY.md](../THIRD-PARTY.md).
+
 | Archivo | Origen |
 | --- | --- |
 | `easylist_adservers.txt` | `easylist/easylist_adservers.txt` |
