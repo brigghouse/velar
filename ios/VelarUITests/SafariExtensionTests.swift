@@ -113,8 +113,8 @@ final class SafariExtensionTests: XCTestCase {
             record(safari, "safari-sin-menu")
             return false
         }
-        menu.tap()
-        sleep(1)
+        press(menu)
+        sleep(2)
         record(safari, "safari-menu")
         let entry = safari.descendants(matching: .any)
             .matching(NSPredicate(format: "label == 'Velar' AND (elementType == %d OR elementType == %d OR elementType == %d)",
@@ -126,8 +126,8 @@ final class SafariExtensionTests: XCTestCase {
             record(safari, "safari-menu-sin-velar")
             return false
         }
-        entry.tap()
-        sleep(2)
+        press(entry)
+        sleep(3)
         record(safari, "safari-ventana")
         let fix = safari.buttons.matching(NSPredicate(format: "label IN %@",
             ["Fix everything recommended", "Arreglar todo lo recomendado"])).firstMatch
@@ -135,8 +135,8 @@ final class SafariExtensionTests: XCTestCase {
             record(safari, "safari-ventana-sin-boton")
             return false
         }
-        fix.tap()
-        sleep(4)
+        press(fix)
+        sleep(5)
         record(safari, "safari-arreglado")
         for label in ["Done", "Close"] {
             let button = safari.buttons[label]
@@ -146,6 +146,11 @@ final class SafariExtensionTests: XCTestCase {
     }
 
     // MARK: Utilidades
+
+    /// Toca por coordenadas: algunos botones de Safari no admiten el toque normal de accesibilidad.
+    private func press(_ element: XCUIElement) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
 
     /// Busca un elemento por etiqueta, deslizando la pantalla si hace falta, y lo toca.
     private func tap(in app: XCUIApplication, labels: [String]) -> Bool {

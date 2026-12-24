@@ -9,12 +9,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: safari
+  group: safari-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   safari:
-    name: Extensión dentro de Safari
+    name: Extensión dentro de Safari (iOS ${{ matrix.ios }})
+    strategy:
+      fail-fast: false
+      matrix:
+        ios: ["18", "26"]
     # Los Mac con procesador de Apple de GitHub tienen colas largas; el de Intel arranca enseguida.
     runs-on: macos-15-intel
     timeout-minutes: 45
@@ -39,13 +43,24 @@ jobs:
           sleep 1
           curl -fsS http://127.0.0.1:8765/prueba.html > /dev/null
       - name: Encender el iPhone
+        env:
+          IOS: ${{ matrix.ios }}
         run: |
-          MODELO=$(xcrun simctl list devicetypes | grep -oE 'iPhone [0-9]+( Pro)?' | sort -t' ' -k2 -n | tail -1)
-          echo "Modelo: $MODELO"
-          UDID=$(xcrun simctl create velar-safari "$MODELO")
+          xcrun simctl list runtimes
+          read -r RUNTIME MODELO < <(xcrun simctl list runtimes -j | python3 -c '
+          import json, os, sys
+          wanted = os.environ["IOS"]
+          runtimes = [r for r in json.load(sys.stdin)["runtimes"]
+                      if r.get("isAvailable") and r.get("platform", "iOS") == "iOS" and r["version"].split(".")[0] == wanted]
+          if not runtimes: sys.exit("no hay simulador de iOS " + wanted)
+          runtime = max(runtimes, key=lambda r: [int(x) for x in r["version"].split(".")])
+          phones = [d for d in runtime["supportedDeviceTypes"] if d.get("productFamily") == "iPhone"]
+          print(runtime["identifier"], phones[-1]["identifier"])
+          ')
+          echo "Simulador: $MODELO con $RUNTIME" | tee -a "$GITHUB_STEP_SUMMARY"
+          UDID=$(xcrun simctl create velar-safari "$MODELO" "$RUNTIME")
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl list devices booted
       - name: Probar la extensión en Safari
         id: prueba
         continue-on-error: true
@@ -77,9 +92,11 @@ jobs:
             ls -la "$APPEX" || true
             echo "== Firma"
             codesign -dv "$APPEX" 2>&1 || true
-            echo "== Registro de Safari sobre extensiones"
+            echo "== Extensiones que Safari tiene anotadas"
+            find "$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Containers/Data/Application" -name 'Extensions.plist' -path '*WebExtensions*' -exec plutil -p {} \; || true
+            echo "== Registro de Safari y Ajustes sobre extensiones"
             xcrun simctl spawn "$UDID" log show --last 20m --style compact \
-              --predicate '(process == "MobileSafari" OR process == "Preferences" OR process == "pkd") AND (eventMessage CONTAINS[c] "extension" OR eventMessage CONTAINS[c] "velar")' | tail -n 120 || true
+              --predicate '(process == "MobileSafari" OR process == "Preferences") AND (eventMessage CONTAINS[c] "velar" OR eventMessage CONTAINS[c] "webextension" OR eventMessage CONTAINS[c] "web extension" OR category CONTAINS[c] "extension")' | grep -v 'sandbox extension' | tail -n 150 || true
           } > capturas/diagnostico.txt 2>&1
           head -n 40 capturas/diagnostico.txt
       - name: Sacar las capturas
@@ -108,7 +125,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: safari
+          name: safari-ios${{ matrix.ios }}
           path: capturas
           retention-days: 7
       - name: Resultado
