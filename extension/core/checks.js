@@ -111,10 +111,6 @@ export const CHECKS = Object.freeze([
     id: 'ffFingerprint', kind: 'setting', area: 'websites', key: 'resistFingerprinting',
     group: 'extra', want: true, weight: 0, level: 'extra', mayBreak: true,
   },
-  {
-    id: 'ffIsolate', kind: 'setting', area: 'websites', key: 'firstPartyIsolate',
-    group: 'extra', want: true, weight: 0, level: 'extra', mayBreak: true,
-  },
 ]);
 
 export const GROUPS = Object.freeze(['blocking', 'browser', 'adtech', 'vendor', 'extra']);

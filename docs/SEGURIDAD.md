@@ -66,7 +66,7 @@ No hay identificadores, contadores de uso ni historial. Al desinstalar, el naveg
 ## Límites conocidos y pendientes
 
 - La variante de Safari para iPhone compila, pero el comportamiento de las reglas en un dispositivo real está pendiente de verificar.
-- Firefox tiene pruebas unitarias y de manifiesto, pero todavía no una prueba de extremo a extremo.
+- Firefox tiene una prueba de extremo a extremo de 6 pasos en un Firefox real (`tests/firefox/run.mjs`). Cubre menos que la de Chromium: no comprueba la política de contenido ni la ausencia de peticiones propias, que sí se verifican en Chromium con el mismo código.
 - No hay auditoría externa.
 
 ## Avisar de un fallo

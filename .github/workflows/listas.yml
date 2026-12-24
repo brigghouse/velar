@@ -47,7 +47,7 @@ jobs:
         if: steps.cambios.outputs.hay == 'si'
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox
           npm run check
       - name: Dejar la propuesta de cambio
         if: steps.cambios.outputs.hay == 'si'

@@ -359,13 +359,6 @@ export default {
       fix: 'The browser stops using that identifier.',
       breaks: 'Some paid video platforms may not play.',
     },
-    ffIsolate: {
-      title: 'Isolate each site',
-      what: 'Sites can share stored data with each other through third party content.',
-      who: 'Services present on many sites.',
-      fix: 'Firefox stores cookies and data separately for each site.',
-      breaks: 'Some sign in with another account flows may fail.',
-    },
     ffFingerprint: {
       title: 'Fingerprinting resistance',
       what: 'Sites can recognise you by details of your device: screen, fonts, time zone and more.',

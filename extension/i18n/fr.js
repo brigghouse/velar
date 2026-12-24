@@ -359,13 +359,6 @@ export default {
       fix: 'Le navigateur cesse d’utiliser cet identifiant.',
       breaks: 'Certaines plateformes vidéo payantes peuvent ne plus lire les vidéos.',
     },
-    ffIsolate: {
-      title: 'Isoler chaque site',
-      what: 'Les sites peuvent partager entre eux des données enregistrées par le biais de contenus tiers.',
-      who: 'Des services présents sur de nombreux sites.',
-      fix: 'Firefox enregistre séparément les cookies et les données de chaque site.',
-      breaks: 'Certaines connexions avec un autre compte peuvent échouer.',
-    },
     ffFingerprint: {
       title: 'Résistance à l’empreinte numérique',
       what: 'Les sites peuvent vous reconnaître grâce à des détails de votre appareil : écran, polices, fuseau horaire et autres.',

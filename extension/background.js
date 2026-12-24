@@ -14,7 +14,6 @@ const WATCHABLE = [
   ['websites', 'cookieConfig'],
   ['websites', 'trackingProtectionMode'],
   ['websites', 'resistFingerprinting'],
-  ['websites', 'firstPartyIsolate'],
   ['websites', 'topicsEnabled'],
   ['websites', 'fledgeEnabled'],
   ['websites', 'adMeasurementEnabled'],

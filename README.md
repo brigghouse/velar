@@ -87,6 +87,7 @@ La extensión está probada dentro de Safari en un iPhone simulado con iOS 18: s
 npm ci                 # solo instala Playwright, para las pruebas
 npm test               # pruebas unitarias y garantías de seguridad
 npm run test:e2e       # ciclo completo en un Chromium real
+npm run test:firefox   # ciclo completo en un Firefox real
 node tools/build-rules.mjs   # regenera las reglas a partir de lists/upstream
 ```
 

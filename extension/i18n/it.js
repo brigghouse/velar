@@ -359,13 +359,6 @@ export default {
       fix: 'Il browser smette di usare quell’identificatore.',
       breaks: 'Alcune piattaforme video a pagamento possono non riprodurre.',
     },
-    ffIsolate: {
-      title: 'Isola ogni sito',
-      what: 'I siti possono condividere tra loro dati salvati attraverso contenuti di terze parti.',
-      who: 'Servizi presenti in molti siti.',
-      fix: 'Firefox salva separatamente i cookie e i dati di ogni sito.',
-      breaks: 'Alcuni accessi con un altro account possono non funzionare.',
-    },
     ffFingerprint: {
       title: 'Resistenza all’impronta digitale',
       what: 'I siti possono riconoscerti da dettagli del tuo dispositivo: schermo, caratteri, fuso orario e altri.',

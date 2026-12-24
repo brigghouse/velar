@@ -1,6 +1,6 @@
 {
   "name": "velar",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Revisor de privacidad gratuito y de código abierto",
   "license": "GPL-3.0-or-later",
@@ -13,7 +13,8 @@
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "node tools/build.mjs && node tests/e2e/run.mjs",
     "screenshots": "node tools/build.mjs && node tools/screenshots.mjs",
-    "check": "npm test && npm run test:e2e"
+    "test:firefox": "node tools/build.mjs && node tests/firefox/run.mjs",
+    "check": "npm test && npm run test:e2e && node tests/firefox/run.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"

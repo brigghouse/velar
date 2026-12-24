@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.3.1 (24 de diciembre de 2026)
+
+- Corregido en Firefox: se retira la protección extra «Aislar cada web». Firefox no permite activarla junto con el aislamiento de cookies que Velar ya recomienda, así que daba error y dejaba el modo estricto a medias. El aislamiento de cookies recomendado ya separa los datos de cada web.
+- Prueba en un Firefox real dentro de la integración continua, sin dependencias nuevas: instala la extensión, pulsa «Arreglar todo», comprueba en una página real que la petición a un rastreador se corta, activa el modo estricto y deshace todo. Son 6 pasos y así se encontró el fallo anterior.
+
 ## 0.3.0 (24 de diciembre de 2026)
 
 - Modo estricto: activa con un clic todo lo recomendado y las protecciones extra que no piden permisos. Lo que pide permisos sigue siendo una decisión aparte.

@@ -359,13 +359,6 @@ export default {
       fix: 'El navegador deja de usar ese identificador.',
       breaks: 'Algunas plataformas de vídeo de pago pueden no reproducir.',
     },
-    ffIsolate: {
-      title: 'Aislar cada web',
-      what: 'Las webs pueden compartir datos guardados entre ellas a través de contenido de terceros.',
-      who: 'Servicios presentes en muchas webs.',
-      fix: 'Firefox guarda por separado las cookies y los datos de cada web.',
-      breaks: 'Algunos inicios de sesión con otra cuenta pueden fallar.',
-    },
     ffFingerprint: {
       title: 'Resistencia a la huella digital',
       what: 'Las webs pueden reconocerte por detalles de tu equipo: pantalla, tipos de letra, zona horaria y otros.',

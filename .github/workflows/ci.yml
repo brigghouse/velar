@@ -16,7 +16,7 @@ jobs:
   extension:
     name: Extensión (pruebas en Chromium real)
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -31,8 +31,10 @@ jobs:
           node tools/build-rules.mjs
           git diff --exit-code -- extension/rules
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox
       - run: npm run test:e2e
+      - name: Prueba en un Firefox real
+        run: npm run test:firefox
       - name: Empaquetar
         run: |
           cd dist
