@@ -1,0 +1,176 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+import { normalizeHost, sanitizeExceptions, exceptionRules, MAX_EXCEPTIONS } from '../../extension/core/hosts.js';
+import { computeScore, gradeFor } from '../../extension/core/score.js';
+import { CHECKS, valueMatches, watchDescriptor } from '../../extension/core/checks.js';
+import es from '../../extension/i18n/es.js';
+import en from '../../extension/i18n/en.js';
+import { parseLine, buildRuleset, buildParamsRuleset, buildGpcRuleset, TRACKING_PARAMS } from '../../tools/build-rules.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+test('normalizeHost acepta dominios normales y los simplifica', () => {
+  assert.equal(normalizeHost('Ejemplo.com'), 'ejemplo.com');
+  assert.equal(normalizeHost('https://www.ejemplo.com/ruta?x=1#y'), 'ejemplo.com');
+  assert.equal(normalizeHost('  sub.ejemplo.co.uk  '), 'sub.ejemplo.co.uk');
+  assert.equal(normalizeHost('http://127.0.0.1:8080/'), '127.0.0.1');
+  assert.equal(normalizeHost('mañana.es'), 'xn--maana-pta.es');
+  assert.equal(normalizeHost('ejemplo.com.'), 'ejemplo.com');
+});
+
+test('normalizeHost rechaza todo lo que no es un dominio', () => {
+  const bad = [
+    '', '   ', null, undefined, 42, {}, 'localhost', 'javascript:alert(1)', 'data:text/html,x',
+    'file:///etc/passwd', 'chrome://settings', 'https://usuario:clave@ejemplo.com', 'ejemplo', 'a.b',
+    '*.ejemplo.com', 'ejemplo.com,otro.com', 'ejem plo.com', '-ejemplo.com', 'ejemplo-.com',
+    'http://[::1]/', '999.999.999.999', 'ejemplo.123', '<script>.com', 'a'.repeat(300) + '.com',
+    'x'.repeat(3000),
+  ];
+  for (const value of bad) {
+    assert.equal(normalizeHost(value), null, `debería rechazar: ${String(value).slice(0, 40)}`);
+  }
+});
+
+test('sanitizeExceptions limpia, ordena, quita duplicados y limita', () => {
+  assert.deepEqual(sanitizeExceptions(['b.com', 'a.com', 'www.a.com', 'nope', 7]), ['a.com', 'b.com']);
+  assert.deepEqual(sanitizeExceptions('a.com'), []);
+  const many = Array.from({ length: MAX_EXCEPTIONS + 50 }, (_, i) => `sitio${i}.com`);
+  assert.equal(sanitizeExceptions(many).length, MAX_EXCEPTIONS);
+});
+
+test('exceptionRules crea dos reglas por sitio con prioridad sobre los bloqueos', () => {
+  const rules = exceptionRules(['b.com', 'a.com']);
+  assert.equal(rules.length, 4);
+  assert.equal(new Set(rules.map((rule) => rule.id)).size, 4);
+  assert.ok(rules.every((rule) => rule.id >= 1000 && rule.priority > 1));
+  assert.deepEqual(rules[0].condition.requestDomains, ['a.com']);
+  assert.equal(rules[0].action.type, 'allowAllRequests');
+  assert.deepEqual(rules[1].condition.initiatorDomains, ['a.com']);
+});
+
+test('computeScore solo cuenta lo recomendado y disponible', () => {
+  const results = [
+    { available: true, level: 'recommended', weight: 20, ok: true },
+    { available: true, level: 'recommended', weight: 10, ok: false },
+    { available: false, level: 'recommended', weight: 50, ok: false },
+    { available: true, level: 'extra', weight: 0, ok: true },
+  ];
+  assert.deepEqual(computeScore(results), { score: 67, done: 1, pending: 1, count: 2, grade: 'medium' });
+  assert.equal(computeScore([]).score, 0);
+  assert.equal(gradeFor(100), 'high');
+  assert.equal(gradeFor(59), 'low');
+});
+
+test('el catálogo de comprobaciones es coherente', () => {
+  const ids = CHECKS.map((check) => check.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const check of CHECKS) {
+    assert.ok(['setting', 'ruleset'].includes(check.kind));
+    assert.ok(['recommended', 'extra'].includes(check.level));
+    if (check.level === 'extra') assert.equal(check.weight, 0);
+    if (check.level === 'recommended') assert.ok(check.weight > 0);
+    if (check.needsHost) assert.equal(check.level, 'extra', 'pedir acceso a todas las webs nunca es parte de lo recomendado');
+    if (check.kind === 'setting') assert.ok(valueMatches(check, check.want), `${check.id}: el valor deseado debe darse por bueno`);
+  }
+});
+
+test('valueMatches y watchDescriptor', () => {
+  const webrtc = CHECKS.find((check) => check.id === 'webrtc');
+  assert.ok(valueMatches(webrtc, 'disable_non_proxied_udp'));
+  assert.ok(!valueMatches(webrtc, 'default'));
+  const cookies = CHECKS.find((check) => check.id === 'ffCookies');
+  assert.ok(valueMatches(cookies, { behavior: 'reject_all' }));
+  assert.ok(!valueMatches(cookies, { behavior: 'allow_all' }));
+  assert.ok(!valueMatches(cookies, undefined));
+  assert.deepEqual(watchDescriptor(CHECKS.find((check) => check.id === 'topics')), {
+    area: 'websites', key: 'topicsEnabled', prop: null, accept: [false],
+  });
+});
+
+test('el servicio de fondo vigila exactamente los ajustes del catálogo', () => {
+  const background = readFileSync(join(root, 'extension', 'background.js'), 'utf8');
+  const pairs = [...background.matchAll(/\['(websites|network|services)', '(\w+)'\]/g)].map((m) => `${m[1]}.${m[2]}`).sort();
+  const expected = CHECKS.filter((check) => check.kind === 'setting').map((check) => `${check.area}.${check.key}`).sort();
+  assert.deepEqual(pairs, expected);
+});
+
+test('las traducciones tienen las mismas claves y cubren todas las comprobaciones', () => {
+  assert.deepEqual(Object.keys(es.app).sort(), Object.keys(en.app).sort());
+  assert.equal(es.app.limits.length, en.app.limits.length);
+  for (const dict of [es, en]) {
+    assert.deepEqual(Object.keys(dict.checks).sort(), CHECKS.map((check) => check.id).sort());
+    for (const [id, texts] of Object.entries(dict.checks)) {
+      for (const key of ['title', 'what', 'who', 'fix']) {
+        assert.ok(typeof texts[key] === 'string' && texts[key].length > 5, `${id}.${key}`);
+      }
+    }
+  }
+  for (const id of Object.keys(es.checks)) {
+    assert.equal('breaks' in es.checks[id], 'breaks' in en.checks[id], `breaks en ${id}`);
+  }
+});
+
+test('parseLine solo acepta reglas de dominio puro', () => {
+  assert.deepEqual(parseLine('||rastreador.com^'), {
+    domain: 'rastreador.com', thirdParty: false,
+    types: ['font', 'image', 'media', 'object', 'other', 'ping', 'script', 'stylesheet', 'sub_frame', 'websocket', 'xmlhttprequest'],
+  });
+  assert.deepEqual(parseLine('||a.com^$script,third-party,xmlhttprequest'), {
+    domain: 'a.com', thirdParty: true, types: ['script', 'xmlhttprequest'],
+  });
+  assert.equal(parseLine('||a.com^$third-party,~image').types.includes('image'), false);
+  for (const line of [
+    '! comentario', '||a.com/ruta^', '||a.com^$document', '||a.com^$popup', '||a.com^$third-party,domain=~b.com',
+    '@@||a.com^', '/anuncio.js', '||*.a.com^', '||a^', '||a.com^$redirect=noop.js', '||A.COM^$csp=x',
+  ]) {
+    assert.equal(parseLine(line), null, line);
+  }
+});
+
+test('buildRuleset agrupa, no repite y nunca bloquea la página principal', () => {
+  const { rules, accepted, skipped } = buildRuleset(['||b.com^\n||a.com^\n||a.com^\n||c.com^$third-party\n||d.com^$document\n']);
+  assert.equal(accepted, 4);
+  assert.equal(skipped, 1);
+  assert.equal(rules.length, 2);
+  for (const rule of rules) {
+    assert.equal(rule.action.type, 'block');
+    assert.ok(!rule.condition.resourceTypes.includes('main_frame'));
+    assert.deepEqual([...rule.condition.requestDomains].sort(), rule.condition.requestDomains);
+    assert.equal(new Set(rule.condition.requestDomains).size, rule.condition.requestDomains.length);
+  }
+});
+
+test('las reglas incluidas en la extensión están al día con las listas', () => {
+  const generated = JSON.parse(readFileSync(join(root, 'extension', 'rules', 'params.json'), 'utf8'));
+  assert.deepEqual(generated, buildParamsRuleset());
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'extension', 'rules', 'gpc.json'), 'utf8')), buildGpcRuleset());
+  const read = (name) => readFileSync(join(root, 'lists', 'upstream', name), 'utf8');
+  const trackers = buildRuleset([
+    read('easyprivacy_trackingservers.txt'), read('easyprivacy_trackingservers_general.txt'),
+    read('easyprivacy_trackingservers_international.txt'), read('easyprivacy_trackingservers_mining.txt'),
+    read('easyprivacy_trackingservers_thirdparty.txt'),
+  ]).rules;
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'extension', 'rules', 'trackers.json'), 'utf8')), trackers);
+  const domains = new Set(trackers.flatMap((rule) => rule.condition.requestDomains));
+  for (const known of ['google-analytics.com', 'hotjar.com', 'scorecardresearch.com', 'clarity.ms']) {
+    assert.ok(domains.has(known), `falta ${known}`);
+  }
+});
+
+test('las reglas de enlaces y GPC tienen la forma esperada', () => {
+  const params = buildParamsRuleset();
+  assert.equal(params.length, TRACKING_PARAMS.length);
+  assert.equal(new Set(TRACKING_PARAMS).size, TRACKING_PARAMS.length);
+  for (const rule of params) {
+    assert.equal(rule.action.type, 'redirect');
+    assert.match(rule.condition.urlFilter, /^\^[\w-]+=$/);
+    assert.ok(!('regexFilter' in rule.condition));
+    assert.ok(!('url' in rule.action.redirect), 'nunca se redirige a otra dirección, solo se limpia la misma');
+  }
+  const [gpc] = buildGpcRuleset();
+  assert.deepEqual(gpc.action.requestHeaders, [{ header: 'Sec-GPC', operation: 'set', value: '1' }]);
+});

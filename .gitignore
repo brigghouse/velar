@@ -1,0 +1,10 @@
+node_modules/
+dist/
+ios/VelarExtension/Resources/
+ios/Velar.xcodeproj/
+ios/build/
+*.zip
+.DS_Store
+ios/Velar/Info.plist
+ios/VelarExtension/Info.plist
+tests/e2e/screenshots/

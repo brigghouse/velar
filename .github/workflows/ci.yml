@@ -1,0 +1,79 @@
+name: Comprobaciones
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extension:
+    name: Extensión (pruebas en Chromium real)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Las reglas guardadas coinciden con las listas
+        run: |
+          node tools/build-rules.mjs
+          git diff --exit-code -- extension/rules
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Empaquetar
+        run: |
+          cd dist
+          for target in chromium firefox safari; do (cd "$target" && zip -qr -X "../velar-$target.zip" .); done
+          sha256sum velar-*.zip | tee SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: velar-extension
+          path: |
+            dist/velar-*.zip
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  ios:
+    name: App de iPhone (compilación)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Generar los recursos de la extensión de Safari
+        run: node tools/build.mjs --ios
+      - name: Generar el proyecto de Xcode
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Compilar para el simulador, sin firmar
+        run: |
+          xcodebuild -project ios/Velar.xcodeproj -scheme Velar \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 40
+      - name: Comprobar que la extensión va dentro de la app
+        run: |
+          APPEX="ios/build/Build/Products/Debug-iphonesimulator/Velar.app/PlugIns/VelarExtension.appex"
+          test -f "$APPEX/manifest.json"
+          test -f "$APPEX/rules/trackers.json"
+          test -f "$APPEX/ui/popup.html"
+          test -f "$APPEX/_locales/es/messages.json"
+          ls "$APPEX"

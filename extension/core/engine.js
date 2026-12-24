@@ -1,0 +1,166 @@
+// Motor de Velar: revisar, arreglar y deshacer.
+// Nunca lee páginas, historial ni pestañas. Solo consulta ajustes del navegador
+// y activa o desactiva conjuntos de reglas que ya vienen dentro de la extensión.
+import { api, hasPrivacyApi, hasRulesApi } from './platform.js';
+import { ALL_URLS, CHECKS, checkById, valueMatches, watchDescriptor } from './checks.js';
+import { exceptionRules, sanitizeExceptions, EXCEPTION_RULE_BASE } from './hosts.js';
+import { loadState, saveState } from './store.js';
+
+const MINE = 'controlled_by_this_extension';
+const FREE = 'controllable_by_this_extension';
+
+function settingOf(check) {
+  if (!hasPrivacyApi()) return null;
+  return api.privacy?.[check.area]?.[check.key] ?? null;
+}
+
+export async function hostAccessGranted() {
+  try {
+    return await api.permissions.contains(ALL_URLS);
+  } catch {
+    return false;
+  }
+}
+
+async function enabledRulesets() {
+  if (!hasRulesApi()) return [];
+  try {
+    return await api.declarativeNetRequest.getEnabledRulesets();
+  } catch {
+    return [];
+  }
+}
+
+export async function evaluate(check, context = {}) {
+  const base = {
+    id: check.id, kind: check.kind, level: check.level, weight: check.weight,
+    mayBreak: check.mayBreak === true, needsHost: check.needsHost === true,
+    available: false, ok: false, mine: false, canFix: false, canUndo: false, locked: false,
+  };
+  if (check.kind === 'ruleset') {
+    if (!hasRulesApi()) return base;
+    const enabled = (context.rulesets ?? (await enabledRulesets())).includes(check.ruleset);
+    const granted = check.needsHost ? (context.hostGranted ?? (await hostAccessGranted())) : true;
+    const ok = enabled && granted;
+    return { ...base, available: true, ok, mine: enabled, canFix: !ok, canUndo: enabled };
+  }
+  const setting = settingOf(check);
+  if (!setting) return base;
+  let details;
+  try {
+    details = await setting.get({});
+  } catch {
+    return base;
+  }
+  const ok = valueMatches(check, details.value);
+  const control = details.levelOfControl;
+  const mine = control === MINE;
+  const free = control === FREE || mine;
+  return {
+    ...base, available: true, ok, mine,
+    canFix: !ok && free,
+    canUndo: mine,
+    locked: !ok && !free,
+  };
+}
+
+export async function audit() {
+  const context = { rulesets: await enabledRulesets(), hostGranted: await hostAccessGranted() };
+  const results = [];
+  for (const check of CHECKS) {
+    results.push(await evaluate(check, context));
+  }
+  return results;
+}
+
+export async function fix(id) {
+  const check = checkById(id);
+  if (!check) throw new Error('unknown-check');
+  if (check.kind === 'ruleset') {
+    if (check.needsHost && !(await hostAccessGranted())) throw new Error('host-permission');
+    await api.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: [check.ruleset] });
+    return evaluate(check);
+  }
+  const setting = settingOf(check);
+  if (!setting) throw new Error('unavailable');
+  await setting.set({ value: check.want });
+  const state = await loadState();
+  await saveState({
+    watch: { ...state.watch, [check.id]: watchDescriptor(check) },
+    drift: state.drift.filter((item) => item !== check.id),
+  });
+  return evaluate(check);
+}
+
+export async function undo(id) {
+  const check = checkById(id);
+  if (!check) throw new Error('unknown-check');
+  if (check.kind === 'ruleset') {
+    await api.declarativeNetRequest.updateEnabledRulesets({ disableRulesetIds: [check.ruleset] });
+    await releaseHostAccessIfUnused();
+    return evaluate(check);
+  }
+  const setting = settingOf(check);
+  if (!setting) throw new Error('unavailable');
+  await setting.clear({});
+  const state = await loadState();
+  const watch = { ...state.watch };
+  delete watch[check.id];
+  await saveState({ watch, drift: state.drift.filter((item) => item !== check.id) });
+  return evaluate(check);
+}
+
+// Si ya no queda ninguna protección que lo necesite, se devuelve el permiso.
+async function releaseHostAccessIfUnused() {
+  const enabled = await enabledRulesets();
+  const stillNeeded = CHECKS.some((c) => c.needsHost && enabled.includes(c.ruleset));
+  if (stillNeeded) return;
+  try {
+    await api.permissions.remove(ALL_URLS);
+  } catch {
+    // Algunos navegadores no dejan retirar permisos concedidos a mano.
+  }
+}
+
+export async function fixAllRecommended() {
+  const results = await audit();
+  const failed = [];
+  for (const result of results) {
+    if (result.level !== 'recommended' || !result.available || result.ok || !result.canFix) continue;
+    try {
+      await fix(result.id);
+    } catch {
+      failed.push(result.id);
+    }
+  }
+  return failed;
+}
+
+export async function undoAll() {
+  const results = await audit();
+  const failed = [];
+  for (const result of results) {
+    if (!result.canUndo) continue;
+    try {
+      await undo(result.id);
+    } catch {
+      failed.push(result.id);
+    }
+  }
+  return failed;
+}
+
+// Sitios en pausa: se reescriben siempre todas las reglas dinámicas de Velar.
+export async function setExceptions(hosts) {
+  const clean = sanitizeExceptions(hosts);
+  if (hasRulesApi()) {
+    const existing = await api.declarativeNetRequest.getDynamicRules();
+    const removeRuleIds = existing.map((rule) => rule.id).filter((id) => id >= EXCEPTION_RULE_BASE);
+    await api.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds,
+      addRules: exceptionRules(clean),
+    });
+  }
+  await saveState({ exceptions: clean });
+  return clean;
+}

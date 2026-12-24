@@ -1,0 +1,57 @@
+// Genera las tres variantes de la extensión a partir de una sola base.
+// Sin dependencias: solo módulos de Node.
+//   node tools/build.mjs          -> dist/chromium, dist/firefox, dist/safari
+//   node tools/build.mjs --ios    -> además copia la variante de Safari al proyecto de iOS
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const source = join(root, 'extension');
+const base = JSON.parse(readFileSync(join(source, 'manifest.base.json'), 'utf8'));
+
+export function manifestFor(target) {
+  const manifest = structuredClone(base);
+  if (target === 'chromium') return manifest;
+  delete manifest.minimum_chrome_version;
+  if (target === 'firefox') {
+    manifest.background = { scripts: ['background.js'] };
+    manifest.browser_specific_settings = {
+      gecko: {
+        id: 'velar@brigghouse.github.io',
+        strict_min_version: '128.0',
+        data_collection_permissions: { required: ['none'] },
+      },
+      gecko_android: { strict_min_version: '128.0' },
+    };
+    return manifest;
+  }
+  if (target === 'safari') {
+    // Safari no tiene la API de ajustes de privacidad del navegador.
+    manifest.permissions = manifest.permissions.filter((p) => p !== 'privacy');
+    manifest.background = { scripts: ['background.js'], persistent: false };
+    delete manifest.incognito;
+    return manifest;
+  }
+  throw new Error(`Destino desconocido: ${target}`);
+}
+
+function build(target, outDir) {
+  rmSync(outDir, { recursive: true, force: true });
+  mkdirSync(outDir, { recursive: true });
+  cpSync(source, outDir, {
+    recursive: true,
+    filter: (path) => !path.endsWith('manifest.base.json'),
+  });
+  writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifestFor(target), null, 2)}\n`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const target of ['chromium', 'firefox', 'safari']) {
+    build(target, join(root, 'dist', target));
+  }
+  if (process.argv.includes('--ios')) {
+    build('safari', join(root, 'ios', 'VelarExtension', 'Resources'));
+  }
+  console.log(`Velar ${base.version}: variantes generadas en dist/`);
+}

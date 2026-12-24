@@ -1,0 +1,101 @@
+# Proyecto de Xcode generado con XcodeGen (https://github.com/yonaskolb/XcodeGen).
+# El .xcodeproj no se guarda en el repositorio: se crea con `xcodegen generate`.
+# Antes hay que generar los recursos de la extensión: `node tools/build.mjs --ios`.
+name: Velar
+options:
+  bundleIdPrefix: app.velar
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: es
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  Velar:
+    type: application
+    platform: iOS
+    sources:
+      - path: Velar
+        excludes:
+          - Info.plist
+    dependencies:
+      - target: VelarExtension
+    info:
+      path: Velar/Info.plist
+      properties:
+        CFBundleDisplayName: Velar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.velar.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  VelarExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: VelarExtension
+        excludes:
+          - Info.plist
+          - "Resources/**"
+      - path: VelarExtension/Resources/manifest.json
+        buildPhase: resources
+      - path: VelarExtension/Resources/background.js
+        buildPhase: resources
+      - path: VelarExtension/Resources/_locales
+        type: folder
+        buildPhase: resources
+      - path: VelarExtension/Resources/core
+        type: folder
+        buildPhase: resources
+      - path: VelarExtension/Resources/i18n
+        type: folder
+        buildPhase: resources
+      - path: VelarExtension/Resources/ui
+        type: folder
+        buildPhase: resources
+      - path: VelarExtension/Resources/rules
+        type: folder
+        buildPhase: resources
+      - path: VelarExtension/Resources/icons
+        type: folder
+        buildPhase: resources
+    info:
+      path: VelarExtension/Info.plist
+      properties:
+        CFBundleDisplayName: Velar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.velar.ios.extension
+        SKIP_INSTALL: YES
+schemes:
+  Velar:
+    build:
+      targets:
+        Velar: all
+    run:
+      config: Debug
+    archive:
+      config: Release
