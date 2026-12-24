@@ -52,12 +52,31 @@ function build(target, outDir) {
   writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifestFor(target), null, 2)}\n`);
 }
 
+// La app de iPhone usa los mismos textos del plan que la extensión.
+async function writeIosPlan() {
+  const { PLAN, PLAN_AREAS } = await import('../extension/core/plan.js');
+  const { LINKS } = await import('../extension/ui/dom.js');
+  const { default: es } = await import('../extension/i18n/es.js');
+  const { default: en } = await import('../extension/i18n/en.js');
+  const language = (dict) => ({
+    title: dict.plan.title, intro: dict.plan.intro, how: dict.plan.how, open: dict.plan.open,
+    areas: dict.plan.areas, items: dict.plan.items,
+  });
+  const used = Object.fromEntries(PLAN.filter((step) => step.link).map((step) => [step.link, LINKS[step.link]]));
+  const out = join(root, 'ios', 'Velar', 'Resources');
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, 'plan.json'), `${JSON.stringify({
+    areas: PLAN_AREAS, steps: PLAN, links: used, es: language(es), en: language(en),
+  }, null, 2)}\n`);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const target of ['chromium', 'firefox', 'safari']) {
     build(target, join(root, 'dist', target));
   }
   if (process.argv.includes('--ios')) {
     build('safari', join(root, 'ios', 'VelarExtension', 'Resources'));
+    await writeIosPlan();
   }
   console.log(`Velar ${base.version}: variantes generadas en dist/`);
 }

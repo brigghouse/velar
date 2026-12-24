@@ -1,26 +1,22 @@
 import SwiftUI
 import UIKit
 
-/// Pantalla única de la app. Explica cómo activar la extensión de Safari y guía
-/// por los ajustes de privacidad del iPhone. No hace ninguna petición de red.
+/// App de Velar para iPhone. Tres apartados: la extensión de Safari,
+/// los ajustes del iPhone y el plan de privacidad. No hace ninguna petición de red.
 struct ContentView: View {
-    @AppStorage("doneGuides") private var doneRaw: String = ""
-
-    private var done: Set<String> {
-        Set(doneRaw.split(separator: ",").map(String.init))
-    }
-
-    private func toggle(_ id: String) {
-        var next = done
-        if next.contains(id) {
-            next.remove(id)
-        } else {
-            next.insert(id)
+    var body: some View {
+        TabView {
+            SafariTab()
+                .tabItem { Label("Safari", systemImage: "safari") }
+            DeviceTab()
+                .tabItem { Label("iPhone", systemImage: "iphone") }
+            PlanTab()
+                .tabItem { Label(Texts.pick("Plan", "Plan"), systemImage: "checklist") }
         }
-        let known = Set(Content.guides.map(\.id))
-        doneRaw = next.intersection(known).sorted().joined(separator: ",")
     }
+}
 
+private struct SafariTab: View {
     var body: some View {
         NavigationStack {
             List {
@@ -38,7 +34,7 @@ struct ContentView: View {
                     .padding(.vertical, 6)
                 }
 
-                Section(Texts.pick("1. Activa Velar en Safari", "1. Turn Velar on in Safari")) {
+                Section(Texts.pick("Activa Velar en Safari", "Turn Velar on in Safari")) {
                     ForEach(Array(Content.enableSteps.enumerated()), id: \.offset) { index, step in
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
                             Text("\(index + 1)")
@@ -55,34 +51,10 @@ struct ContentView: View {
                     }
                 }
 
-                Section {
-                    ForEach(Content.guides) { guide in
-                        Button {
-                            toggle(guide.id)
-                        } label: {
-                            HStack(alignment: .top, spacing: 12) {
-                                Image(systemName: done.contains(guide.id) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(done.contains(guide.id) ? Color.accentColor : Color.secondary)
-                                    .imageScale(.large)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(guide.title).font(.headline).foregroundStyle(Color.primary)
-                                    Text(guide.path).font(.caption).foregroundStyle(.secondary)
-                                    Text(guide.why).font(.subheadline).foregroundStyle(Color.primary)
-                                }
-                            }
-                            .padding(.vertical, 4)
-                        }
-                        .accessibilityValue(done.contains(guide.id)
-                            ? Texts.pick("Revisado", "Reviewed")
-                            : Texts.pick("Pendiente", "Pending"))
+                Section(Texts.pick("Qué hace en Safari", "What it does in Safari")) {
+                    ForEach(Content.safariFeatures, id: \.self) { line in
+                        Text(line).font(.subheadline)
                     }
-                } header: {
-                    Text(Texts.pick("2. Revisa estos ajustes del iPhone", "2. Review these iPhone settings"))
-                } footer: {
-                    Text(Texts.pick(
-                        "iOS no deja que ninguna app lea ni cambie estos ajustes. Márcalos tú cuando los hayas revisado: la marca se guarda solo en este iPhone. Los nombres pueden variar un poco según tu versión de iOS.",
-                        "iOS does not let any app read or change these settings. Tick them yourself once reviewed: the tick is stored only on this iPhone. Names may vary slightly with your iOS version."
-                    ))
                 }
 
                 Section(Texts.pick("De qué no te protege Velar", "What Velar does not protect you from")) {
@@ -101,6 +73,130 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("Velar")
+        }
+    }
+}
+
+private struct DeviceTab: View {
+    @AppStorage("doneGuides") private var doneRaw: String = ""
+
+    private var done: Set<String> { DoneSet.parse(doneRaw) }
+    private var known: Set<String> { Set(Content.guides.map(\.id)) }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ProgressHeader(
+                        title: Texts.pick("Ajustes del iPhone", "iPhone settings"),
+                        done: done.intersection(known).count,
+                        total: Content.guides.count
+                    )
+                } footer: {
+                    Text(Texts.pick(
+                        "iOS no deja que ninguna app lea ni cambie estos ajustes. Márcalos tú cuando los hayas revisado: la marca se guarda solo en este iPhone. Los nombres pueden variar un poco según tu versión de iOS.",
+                        "iOS does not let any app read or change these settings. Tick them yourself once reviewed: the tick is stored only on this iPhone. Names may vary slightly with your iOS version."
+                    ))
+                }
+
+                ForEach(Content.groups) { group in
+                    Section(group.title) {
+                        ForEach(Content.guides.filter { $0.group == group.id }) { guide in
+                            CheckRow(
+                                title: guide.title,
+                                isDone: done.contains(guide.id),
+                                toggle: { doneRaw = DoneSet.toggled(doneRaw, id: guide.id, known: known) }
+                            ) {
+                                Text(guide.path).font(.caption).foregroundStyle(.secondary)
+                                Text(guide.why).font(.subheadline)
+                            }
+                        }
+                    }
+                }
+
+                Section {
+                    Button(Texts.pick("Abrir Ajustes", "Open Settings")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("iPhone")
+        }
+    }
+}
+
+private struct PlanTab: View {
+    @AppStorage("donePlan") private var doneRaw: String = ""
+
+    private var done: Set<String> { DoneSet.parse(doneRaw) }
+
+    var body: some View {
+        NavigationStack {
+            if let file = PlanStore.file, let texts = PlanStore.language {
+                PlanList(file: file, texts: texts, done: done) { id in
+                    doneRaw = DoneSet.toggled(doneRaw, id: id, known: Set(file.steps.map(\.id)))
+                }
+                .navigationTitle(Texts.pick("Plan", "Plan"))
+            } else {
+                Text(Texts.pick("No se ha podido cargar el plan.", "The plan could not be loaded."))
+                    .foregroundStyle(.secondary)
+                    .navigationTitle(Texts.pick("Plan", "Plan"))
+            }
+        }
+    }
+}
+
+private struct PlanList: View {
+    let file: PlanFile
+    let texts: PlanFile.Language
+    let done: Set<String>
+    let toggle: (String) -> Void
+
+    private var known: Set<String> { Set(file.steps.map(\.id)) }
+
+    var body: some View {
+        List {
+            Section {
+                ProgressHeader(title: texts.title, done: done.intersection(known).count, total: file.steps.count)
+            } footer: {
+                Text(texts.intro)
+            }
+
+            ForEach(file.areas, id: \.self) { area in
+                Section(texts.areas[area] ?? area) {
+                    ForEach(file.steps.filter { $0.area == area }) { step in
+                        PlanRow(step: step, copy: texts.items[step.id], texts: texts, isDone: done.contains(step.id)) {
+                            toggle(step.id)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct PlanRow: View {
+    let step: PlanFile.Step
+    let copy: PlanFile.Copy?
+    let texts: PlanFile.Language
+    let isDone: Bool
+    let toggle: () -> Void
+
+    var body: some View {
+        CheckRow(title: copy?.title ?? step.id, isDone: isDone, toggle: toggle) {
+            Text(copy?.why ?? "").font(.subheadline)
+            DisclosureGroup(texts.how) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(copy?.how ?? "").font(.subheadline)
+                    if let url = PlanStore.url(for: step) {
+                        Link(texts.open, destination: url).font(.subheadline.weight(.semibold))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .font(.subheadline.weight(.semibold))
         }
     }
 }
