@@ -90,7 +90,7 @@ jobs:
             echo "RESULTADO=$RUNNER_TEMP/safari-2.xcresult" >> "$GITHUB_ENV"
           fi
           set -e
-          grep -E "error:|Test Case|XCTAssert|\*\* TEST|Executed [0-9]+ test|Restarting|crash" capturas/xcodebuild.log | tail -n 40 || true
+          grep -E "VELAR |error:|Test Case|XCTAssert|\*\* TEST|Executed [0-9]+ test|Restarting|crash" capturas/xcodebuild.log | tail -n 40 || true
           exit "$ESTADO"
       - name: Diagnóstico de la extensión
         if: always()

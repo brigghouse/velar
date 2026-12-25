@@ -95,7 +95,10 @@ export async function fix(id) {
   if (check.kind === 'ruleset') {
     if (check.needsHost && !(await hostAccessGranted())) throw new Error('host-permission');
     await api.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: rulesetIds(check) });
-    return evaluate(check);
+    const result = await evaluate(check);
+    // No se da por hecho: si el navegador dice que sí pero no activa la lista, es un fallo.
+    if (!result.ok) throw new Error('not-applied');
+    return result;
   }
   const setting = settingOf(check);
   if (!setting) throw new Error('unavailable');
@@ -138,18 +141,36 @@ async function releaseHostAccessIfUnused() {
   }
 }
 
-export async function fixAllRecommended() {
-  const results = await audit();
+// Arregla varios puntos. Las listas van juntas en una sola petición: es más rápido y, si se
+// cierra la ventana a mitad, el navegador termina de activarlas todas y no solo la primera.
+async function fixMany(results) {
   const failed = [];
-  for (const result of results) {
-    if (result.level !== 'recommended' || !result.available || result.ok || !result.canFix) continue;
+  const checks = results.map((result) => checkById(result.id));
+  const lists = checks.filter((check) => check.kind === 'ruleset');
+  if (lists.length > 1) {
     try {
-      await fix(result.id);
+      await api.declarativeNetRequest.updateEnabledRulesets({
+        enableRulesetIds: lists.flatMap((check) => rulesetIds(check)),
+      });
     } catch {
-      failed.push(result.id);
+      // Si el conjunto no cabe, abajo se intenta cada lista por separado.
+    }
+  }
+  for (const check of checks) {
+    try {
+      if (check.kind === 'ruleset' && (await evaluate(check)).ok) continue;
+      await fix(check.id);
+    } catch {
+      failed.push(check.id);
     }
   }
   return failed;
+}
+
+export async function fixAllRecommended() {
+  const results = await audit();
+  return fixMany(results.filter((result) => result.level === 'recommended'
+    && result.available && !result.ok && result.canFix));
 }
 
 // Modo estricto: lo recomendado más todo lo extra que no pide permisos nuevos.
@@ -158,17 +179,7 @@ export function isStrictCandidate(result) {
 }
 
 export async function fixStrict() {
-  const results = await audit();
-  const failed = [];
-  for (const result of results) {
-    if (!isStrictCandidate(result)) continue;
-    try {
-      await fix(result.id);
-    } catch {
-      failed.push(result.id);
-    }
-  }
-  return failed;
+  return fixMany((await audit()).filter(isStrictCandidate));
 }
 
 export async function undoAll() {

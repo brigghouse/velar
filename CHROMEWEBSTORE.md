@@ -1,6 +1,6 @@
 # Ficha para Chrome Web Store
 
-Última actualización: 24 de diciembre de 2026. Versión 0.3.2. Estado: sin enviar.
+Última actualización: 24 de diciembre de 2026. Versión 0.3.3. Estado: sin enviar.
 
 ## Nombre
 
@@ -76,6 +76,7 @@ Código remoto: no se usa. Todo el código y todas las listas van dentro del paq
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
 | 0.1.0 | 24/12/2026 | Primera versión. |
+| 0.3.3 | 25/12/2026 | Activación de las listas en un solo paso y comprobada. |
 | 0.3.2 | 25/12/2026 | Paquetes reproducibles y texto de límites corregido. |
 | 0.3.1 | 24/12/2026 | Corrección en Firefox y prueba en un Firefox real. |
 | 0.3.0 | 24/12/2026 | Modo estricto, informe de web rota, francés, italiano y portugués. |

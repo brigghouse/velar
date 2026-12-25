@@ -282,3 +282,37 @@ test('la app de iPhone tiene los mismos textos en los cinco idiomas y cita bien 
   }
   for (const guide of GUIDES) assert.ok(GUIDE_GROUPS.includes(guide.group));
 });
+
+test('arreglar listas va en una sola petición y avisa si el navegador no las activa de verdad', async () => {
+  const { api } = await import('../../extension/core/platform.js').catch(() => ({}));
+  assert.equal(api, undefined, 'fuera del navegador no hay API');
+  const { execFileSync } = await import('node:child_process');
+  // En otro proceso, para simular un navegador sin afectar a las demás pruebas.
+  const script = `
+    const mode = process.argv[1];
+    const enabled = new Set(); const calls = []; const store = {};
+    const ids = ['trackers', 'ads', 'danger'];
+    globalThis.chrome = {
+      runtime: { getManifest: () => ({ declarative_net_request: { rule_resources: ids.map((id) => ({ id })) } }) },
+      permissions: { contains: async () => false, remove: async () => true },
+      storage: { local: { get: async () => store, set: async (next) => Object.assign(store, next) } },
+      declarativeNetRequest: {
+        getEnabledRulesets: async () => [...enabled],
+        updateEnabledRulesets: async ({ enableRulesetIds = [] }) => {
+          calls.push(enableRulesetIds);
+          if (mode === 'silencio') return;
+          if (mode === 'no-cabe' && enableRulesetIds.length > 1) throw new Error('quota');
+          enableRulesetIds.forEach((id) => enabled.add(id));
+        },
+      },
+    };
+    const { fixAllRecommended } = await import(process.argv[2]);
+    const failed = await fixAllRecommended();
+    console.log(JSON.stringify({ failed: failed.sort(), calls: calls.length, enabled: [...enabled].sort() }));
+  `;
+  const engine = new URL('../../extension/core/engine.js', import.meta.url).href;
+  const simulate = (mode) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script, mode, engine], { encoding: 'utf8' }));
+  assert.deepEqual(simulate('normal'), { failed: [], calls: 1, enabled: ['ads', 'danger', 'trackers'] });
+  assert.deepEqual(simulate('no-cabe'), { failed: [], calls: 4, enabled: ['ads', 'danger', 'trackers'] });
+  assert.deepEqual(simulate('silencio').failed, ['ads', 'danger', 'trackers']);
+});

@@ -148,9 +148,23 @@ final class SafariExtensionTests: XCTestCase {
             record(safari, "safari-ventana-sin-boton")
             return false
         }
-        press(fix)
-        sleep(6)
+        // Se espera al resultado que enseña Velar, no a un tiempo fijo: el simulador va lento.
+        // Si el toque se pierde, el botón sigue activo y se repite; queda anotado en el registro.
+        let score = safari.staticTexts.matching(NSPredicate(
+            format: "label BEGINSWITH '3 of 3 ' OR label BEGINSWITH '3 de 3 '")).firstMatch
+        var taps = 0
+        let deadline = Date().addingTimeInterval(150)
+        while !score.exists && Date() < deadline {
+            if taps < 4 && fix.exists && fix.isEnabled {
+                press(fix)
+                taps += 1
+                print("VELAR toque \(taps) en «Fix everything recommended»")
+            }
+            _ = score.waitForExistence(timeout: 25)
+        }
         record(safari, "safari-arreglado")
+        print("VELAR toques: \(taps), protegido: \(score.exists)")
+        XCTAssertTrue(score.exists, "Velar no llegó a 3 de 3 tras \(taps) toques")
         for label in ["Done", "Close"] {
             let button = safari.buttons[label]
             if button.exists { press(button); break }

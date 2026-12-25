@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.3.3 (25 de diciembre de 2026)
+
+- «Arreglar todo» y el modo estricto activan todas las listas en una sola petición. Antes iban una a una y, si se cerraba la ventana a mitad, podían quedar sin activar las últimas.
+- Velar comprueba que cada lista ha quedado activa de verdad. Si el navegador acepta la orden pero no la aplica, ahora sale un aviso en vez de quedarse callado.
+- La prueba de Safari espera a que la ventana diga «3 de 3» en lugar de esperar un tiempo fijo, y anota cuántos toques hicieron falta.
+
 ## 0.3.2 (25 de diciembre de 2026)
 
 - Paquetes reproducibles: `node tools/package.mjs` genera los tres zip con los archivos ordenados y fecha fija, y escribe `dist/SHA256SUMS`. Con el mismo código y la misma versión de Node salen exactamente los mismos bytes, así que cualquiera puede comprobar que un paquete publicado sale de este repositorio. Una prueba compila dos veces y compara.
