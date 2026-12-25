@@ -104,8 +104,10 @@ final class SafariExtensionTests: XCTestCase {
 
     private func dismissSafariIntro() {
         for label in ["Continue", "Not Now", "Close"] {
+            // Un aviso puede desaparecer solo entre la comprobación y el toque: se toca por
+            // coordenadas, que no da error si el botón ya no está.
             let button = safari.buttons[label]
-            if button.waitForExistence(timeout: 1) { button.tap() }
+            if button.waitForExistence(timeout: 1) && button.isHittable { press(button) }
         }
     }
 

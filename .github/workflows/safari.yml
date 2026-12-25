@@ -40,8 +40,8 @@ jobs:
       - name: Servir la página de prueba
         run: |
           nohup python3 -m http.server 8765 --bind 127.0.0.1 --directory tests/safari > "$RUNNER_TEMP/web.log" 2>&1 &
-          sleep 1
-          curl -fsS http://127.0.0.1:8765/prueba.html > /dev/null
+          # El servidor puede tardar unos segundos en arrancar.
+          curl -fsS --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:8765/prueba.html > /dev/null
       - name: Encender el iPhone
         env:
           IOS: ${{ matrix.ios }}
