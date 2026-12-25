@@ -40,8 +40,7 @@ enum PlanStore {
 
     static var language: PlanFile.Language? {
         guard let file else { return nil }
-        // La guía de la app está de momento en español e inglés; el plan usa el mismo idioma.
-        return file.languages[Texts.spanish ? "es" : "en"] ?? file.languages["en"]
+        return file.languages[Texts.code] ?? file.languages["en"]
     }
 
     /// Solo se aceptan enlaces HTTPS de la lista generada.

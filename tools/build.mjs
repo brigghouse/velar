@@ -70,6 +70,8 @@ async function writeIosPlan() {
     areas: PLAN_AREAS, steps: PLAN, links: used,
     languages: Object.fromEntries(LANGS.map((code) => [code, language(dicts[code])])),
   }, null, 2)}\n`);
+  const { TEXTS, GUIDES, GUIDE_GROUPS } = await import('../ios/textos.mjs');
+  writeFileSync(join(out, 'textos.json'), `${JSON.stringify({ groups: GUIDE_GROUPS, guides: GUIDES, languages: TEXTS }, null, 2)}\n`);
 }
 
 export const TARGETS = Object.freeze(['chromium', 'firefox', 'safari']);

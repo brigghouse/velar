@@ -263,3 +263,22 @@ test('el modo estricto nunca incluye lo que pide permisos, lo bloqueado ni lo qu
   assert.equal(isStrictCandidate({ ...base, canFix: false }), false);
   assert.equal(isStrictCandidate({ ...base, available: false }), false);
 });
+
+test('la app de iPhone tiene los mismos textos en los cinco idiomas y cita bien el botón de la extensión', async () => {
+  const { TEXTS, GUIDES, GUIDE_GROUPS } = await import('../../ios/textos.mjs');
+  assert.deepEqual(Object.keys(TEXTS).sort(), [...LANGS].sort());
+  const reference = shape(TEXTS.es);
+  for (const [code, texts] of Object.entries(TEXTS)) {
+    assert.deepEqual(shape(texts), reference, `claves de ${code}`);
+    assert.deepEqual(Object.keys(texts.guides).sort(), GUIDES.map((guide) => guide.id).sort());
+    assert.deepEqual(Object.keys(texts.groups).sort(), [...GUIDE_GROUPS].sort());
+    for (const [path, text] of leaves(texts)) {
+      assert.ok(text.trim().length > 0, `${code}${path} vacío`);
+      assert.ok(!/ [—–] /.test(text), `${code}${path} usa una raya como pausa`);
+    }
+    assert.ok(texts.ui.progress.includes('{done}') && texts.ui.progress.includes('{total}'));
+    // El paso que manda pulsar el botón debe usar el nombre exacto que muestra la extensión.
+    assert.ok(texts.enableSteps.some((step) => step.includes(DICTS[code].app.fixAll)), `botón en ${code}`);
+  }
+  for (const guide of GUIDES) assert.ok(GUIDE_GROUPS.includes(guide.group));
+});

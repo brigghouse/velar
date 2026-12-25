@@ -11,7 +11,7 @@ struct ContentView: View {
             DeviceTab()
                 .tabItem { Label("iPhone", systemImage: "iphone") }
             PlanTab()
-                .tabItem { Label(Texts.pick("Plan", "Plan"), systemImage: "checklist") }
+                .tabItem { Label(Texts.ui("tabPlan"), systemImage: "checklist") }
         }
     }
 }
@@ -22,19 +22,16 @@ private struct SafariTab: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(Texts.pick("Tu navegador cuenta más de lo que crees", "Your browser says more about you than you think"))
+                        Text(Texts.ui("heroTitle"))
                             .font(.title.weight(.heavy))
                             .fontWidth(.condensed)
-                        Text(Texts.pick(
-                            "Velar bloquea rastreadores en Safari y te guía por los ajustes de privacidad del iPhone. Gratis, de código abierto y sin enviar ningún dato.",
-                            "Velar blocks trackers in Safari and walks you through the iPhone privacy settings. Free, open source and sends no data anywhere."
-                        ))
+                        Text(Texts.ui("heroText"))
                         .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 6)
                 }
 
-                Section(Texts.pick("Activa Velar en Safari", "Turn Velar on in Safari")) {
+                Section(Texts.ui("enableTitle")) {
                     ForEach(Array(Content.enableSteps.enumerated()), id: \.offset) { index, step in
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
                             Text("\(index + 1)")
@@ -44,30 +41,27 @@ private struct SafariTab: View {
                             Text(step)
                         }
                     }
-                    Button(Texts.pick("Abrir Ajustes", "Open Settings")) {
+                    Button(Texts.ui("openSettings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
                             UIApplication.shared.open(url)
                         }
                     }
                 }
 
-                Section(Texts.pick("Qué hace en Safari", "What it does in Safari")) {
+                Section(Texts.ui("featuresTitle")) {
                     ForEach(Content.safariFeatures, id: \.self) { line in
                         Text(line).font(.subheadline)
                     }
                 }
 
-                Section(Texts.pick("De qué no te protege Velar", "What Velar does not protect you from")) {
+                Section(Texts.ui("limitsTitle")) {
                     ForEach(Content.limits, id: \.self) { line in
                         Text(line).font(.subheadline)
                     }
                 }
 
                 Section {
-                    Text(Texts.pick(
-                        "Velar no tiene servidores, cuentas ni analítica. Esta app no se conecta a internet.",
-                        "Velar has no servers, accounts or analytics. This app does not connect to the internet."
-                    ))
+                    Text(Texts.ui("noServers"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 }
@@ -88,15 +82,12 @@ private struct DeviceTab: View {
             List {
                 Section {
                     ProgressHeader(
-                        title: Texts.pick("Ajustes del iPhone", "iPhone settings"),
+                        title: Texts.ui("deviceTitle"),
                         done: done.intersection(known).count,
                         total: Content.guides.count
                     )
                 } footer: {
-                    Text(Texts.pick(
-                        "iOS no deja que ninguna app lea ni cambie estos ajustes. Márcalos tú cuando los hayas revisado: la marca se guarda solo en este iPhone. Los nombres pueden variar un poco según tu versión de iOS.",
-                        "iOS does not let any app read or change these settings. Tick them yourself once reviewed: the tick is stored only on this iPhone. Names may vary slightly with your iOS version."
-                    ))
+                    Text(Texts.ui("deviceFooter"))
                 }
 
                 ForEach(Content.groups) { group in
@@ -115,7 +106,7 @@ private struct DeviceTab: View {
                 }
 
                 Section {
-                    Button(Texts.pick("Abrir Ajustes", "Open Settings")) {
+                    Button(Texts.ui("openSettings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
                             UIApplication.shared.open(url)
                         }
@@ -138,11 +129,11 @@ private struct PlanTab: View {
                 PlanList(file: file, texts: texts, done: done) { id in
                     doneRaw = DoneSet.toggled(doneRaw, id: id, known: Set(file.steps.map(\.id)))
                 }
-                .navigationTitle(Texts.pick("Plan", "Plan"))
+                .navigationTitle(Texts.ui("tabPlan"))
             } else {
-                Text(Texts.pick("No se ha podido cargar el plan.", "The plan could not be loaded."))
+                Text(Texts.ui("planError"))
                     .foregroundStyle(.secondary)
-                    .navigationTitle(Texts.pick("Plan", "Plan"))
+                    .navigationTitle(Texts.ui("tabPlan"))
             }
         }
     }

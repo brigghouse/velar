@@ -60,6 +60,14 @@ La prueba está en `ios/VelarUITests`. Apple cambia las pantallas de Ajustes y d
 - Safari describe el permiso `activeTab` como «Historial de navegación: puede ver tu historial en la página de la pestaña actual cuando usas la extensión». Es exacto (Velar lee el nombre del sitio al abrir su ventana, para la pausa por sitio), pero llama la atención en una herramienta de privacidad. Alternativa: quitar `activeTab` en la variante de Safari y que la pausa por sitio se escriba a mano.
 - En el simulador, activar todas las listas tarda más de seis segundos. Durante ese rato el botón muestra «Aplicando…».
 
+## Idiomas y nombres de los ajustes
+
+La app está en español, inglés, francés, italiano y portugués. Los textos están en `ios/textos.mjs` y `tools/build.mjs --ios` los convierte en `textos.json`.
+
+Los nombres de ajustes y pantallas de iOS salen del propio sistema. El flujo manual «Nombres de los ajustes de iOS» (`ajustes.yml`) abre Ajustes en cada idioma en un simulador y guarda el árbol de accesibilidad de la raíz, Privacidad y seguridad, Apps, Safari y Avanzado. Los ajustes tienen identificadores que no cambian con el idioma, así que cada identificador se empareja con su nombre.
+
+No se recogieron los nombres de dentro de Rastreo, Publicidad de Apple, Mail, Wi-Fi, Localización, el apartado del código ni iCloud. En esos puntos la guía describe el ajuste con palabras propias, sin comillas. Con iOS 18 los nombres pueden diferir.
+
 ## Pendiente de verificar en un iPhone real
 
 - Que Safari acepta los conjuntos de reglas grandes (más de 50.000 dominios). En el simulador de iOS 18 los acepta.

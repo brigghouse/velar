@@ -15,7 +15,7 @@ struct TallyStrip: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Texts.pick("\(done) de \(total) hechos", "\(done) of \(total) done"))
+        .accessibilityLabel(Texts.progress(done: done, total: total))
     }
 }
 
@@ -36,7 +36,7 @@ struct CheckRow<Detail: View>: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(title)
-            .accessibilityValue(isDone ? Texts.pick("Hecho", "Done") : Texts.pick("Pendiente", "Pending"))
+            .accessibilityValue(isDone ? Texts.ui("done") : Texts.ui("pending"))
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(title)
@@ -63,7 +63,7 @@ struct ProgressHeader: View {
                 .font(.title2.weight(.heavy))
                 .fontWidth(.condensed)
             TallyStrip(done: done, total: total)
-            Text(Texts.pick("\(done) de \(total) hechos", "\(done) of \(total) done"))
+            Text(Texts.progress(done: done, total: total))
                 .font(.subheadline.weight(.semibold))
         }
         .padding(.vertical, 6)

@@ -4,8 +4,8 @@
 
 - Paquetes reproducibles: `node tools/package.mjs` genera los tres zip con los archivos ordenados y fecha fija, y escribe `dist/SHA256SUMS`. Con el mismo código y la misma versión de Node salen exactamente los mismos bytes, así que cualquiera puede comprobar que un paquete publicado sale de este repositorio. Una prueba compila dos veces y compara.
 - Corregido el texto «De qué no te protege»: decía que Velar no bloquea el seguimiento disfrazado de dominio propio. Ahora dice lo que hace de verdad: solo corta las direcciones conocidas de su lista.
-- La app de iPhone recibe el plan de privacidad en los cinco idiomas. La guía de ajustes sigue en español e inglés hasta tener los nombres reales de los ajustes de iOS en cada idioma.
-- Flujo manual «Nombres de los ajustes de iOS», que los recoge del propio simulador en cada idioma.
+- App de iPhone en los cinco idiomas: plan de privacidad, guía de ajustes y resto de textos. Los textos viven en `ios/textos.mjs` y una prueba exige las mismas claves en todos.
+- Los nombres de los ajustes de iOS ya no están traducidos a mano: el flujo manual «Nombres de los ajustes de iOS» los recoge del propio iOS 26.2 en cada idioma. Eso corrigió también cuatro nombres que estaban mal en español e inglés. Donde no se pudo recoger el nombre exacto de un interruptor, el texto lo describe sin darlo por literal.
 
 ## 0.3.1 (24 de diciembre de 2026)
 

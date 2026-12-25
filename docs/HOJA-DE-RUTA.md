@@ -38,7 +38,6 @@ Cada ciclo tiene tres partes: planificar, construir con pruebas y comprobar en u
 | --- | --- | --- | --- |
 | 1 | Repetir la prueba de Safari en un iPhone real | En el simulador pasa en iOS 18 y 26 | Capturas en un iPhone 13 |
 | 3 | Flujo de TestFlight | Para que cualquiera pueda probar la app | Compilación firmada subida desde GitHub |
-| 4 | App de iPhone en los cinco idiomas | La extensión ya los tiene | Capturas del simulador en cada idioma |
 
 ## Ideas en estudio
 
