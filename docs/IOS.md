@@ -51,8 +51,16 @@ La prueba está en `ios/VelarUITests`. Apple cambia las pantallas de Ajustes y d
 ### Resultado del 24 de diciembre de 2026
 
 - **iOS 18 (simulador): pasa entera.** Safari carga la extensión, la ventana se ve con el diseño y el tipo de letra de Velar, y tras «Arreglar todo lo recomendado» la página de prueba pasa de `tracker:ok` a `tracker:blocked` con `control:ok`. La captura está en `docs/capturas/5-safari-iphone.png`.
-- **iOS 26.2 (simulador): pasa entera** desde la última corrección de la prueba (el interruptor de Ajustes ocupa toda la fila y el menú de página necesita un toque algo más largo). Captura en `docs/capturas/6-safari-ios26.png`. Solo ha pasado una vez; las pasadas anteriores fallaron por la automatización y una por el simulador.
-- iOS 18 ha pasado tres veces seguidas.
+- **iOS 26.2 (simulador): pasa entera.** Captura en `docs/capturas/6-safari-ios26.png`.
+
+### Historial en iOS 26
+
+- 24 de diciembre: pasa por primera vez, tras corregir la automatización.
+- Madrugada del 25: falla por un aviso de Safari que desapareció solo antes del toque. Corregido en la prueba.
+- 25 de diciembre, 17:14: falla. Se pulsó «Arreglar todo lo recomendado», la ventana siguió en «0 de 3» sin mostrar error y el rastreador no se cortó. No se sabe si se perdió el toque o si Safari no activó las listas.
+- 25 de diciembre, versión 0.3.3: pasa en iOS 18 y en iOS 26 con un solo toque.
+
+La 0.3.3 activa las listas en una sola petición y avisa si no quedan activas, así que si el fallo se repite se sabrá cuál de las dos causas era. Una pasada buena no demuestra que no vuelva a ocurrir.
 
 ### Lo que la prueba ha enseñado
 

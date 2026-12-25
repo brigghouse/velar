@@ -32,11 +32,15 @@ Cada ciclo tiene tres partes: planificar, construir con pruebas y comprobar en u
 - Paquetes reproducibles con suma SHA-256.
 - Texto de límites corregido en los cinco idiomas.
 
+### 0.3.3
+- Listas activadas en un solo paso y comprobadas.
+- App de iPhone en cinco idiomas. Falta ver las pantallas en cada idioma.
+
 ## Siguiente ciclo
 
 | Prioridad | Qué | Por qué | Cómo se comprueba |
 | --- | --- | --- | --- |
-| 1 | Repetir la prueba de Safari en un iPhone real | En el simulador pasa en iOS 18 y 26 | Capturas en un iPhone 13 |
+| 1 | Repetir la prueba de Safari en un iPhone real | En el simulador pasa en iOS 18 y 26, aunque en iOS 26 hubo un fallo sin explicar el 25 de diciembre | Capturas en un iPhone 13 |
 | 3 | Flujo de TestFlight | Para que cualquiera pueda probar la app | Compilación firmada subida desde GitHub |
 
 ## Ideas en estudio
