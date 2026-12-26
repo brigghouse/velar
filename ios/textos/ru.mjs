@@ -14,6 +14,7 @@ export default {
     progress: "Выполнено: {done} из {total}",
     done: "Выполнено",
     pending: "Не выполнено",
+    planStored: "Отметки хранятся только на этом iPhone.",
   },
   enableSteps: [
     "Откройте это приложение один раз, затем перейдите в Настройки, Приложения, Safari.",

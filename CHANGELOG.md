@@ -1,11 +1,16 @@
 # Cambios
 
+## 0.4.3 (26 de diciembre de 2026)
+
+- App de iPhone: una explicación larga salía recortada en alemán. Ahora cada texto ocupa todas las líneas que necesita.
+- App de iPhone: el plan decía que las marcas se guardan «en este navegador». Se guardan en el iPhone, y ahora lo dice en los 21 idiomas.
+- La prueba de Safari ya no falla si un botón se cierra solo justo antes del toque.
+
 ## 0.4.2 (26 de diciembre de 2026)
 
 - En Safari, Velar avisa de que el navegador puede tardar uno o dos minutos en aplicar los cambios y de que después hay que recargar las páginas abiertas. En el simulador de iOS 18 se vio que Safari da las listas por activas antes de empezar a bloquear.
 - La prueba de Safari recarga hasta tres minutos, anota cuánto ha tardado el bloqueo y se ejecuta dos veces por versión de iOS.
 - Corregidas en catalán, rumano, turco, ucraniano, ruso e hindi las rutas de los ajustes del iPhone que no coincidían con los nombres reales de iOS.
-- App de iPhone: las explicaciones largas ya no se recortan en la lista de ajustes.
 
 ## 0.4.1 (26 de diciembre de 2026)
 

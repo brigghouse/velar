@@ -14,6 +14,7 @@ export default {
     progress: "पूरे हुए: {total} में से {done}",
     done: "पूरा हुआ",
     pending: "बाकी",
+    planStored: "निशान सिर्फ़ इसी iPhone में सेव होते हैं।",
   },
   enableSteps: [
     "इस ऐप को एक बार खोलें, फिर सेटिंग, ऐप्स, Safari में जाएँ।",

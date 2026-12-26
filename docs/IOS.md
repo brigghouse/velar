@@ -62,6 +62,13 @@ La prueba está en `ios/VelarUITests`. Apple cambia las pantallas de Ajustes y d
 
 La 0.3.3 activa las listas en una sola petición y avisa si no quedan activas, así que si el fallo se repite se sabrá cuál de las dos causas era. Una pasada buena no demuestra que no vuelva a ocurrir.
 
+### 26 de diciembre: Safari aplica las listas con retraso
+
+- La 0.4.0 pasó en iOS 26 y falló en iOS 18: Velar decía «3 de 3», pero la página cargada unos 50 segundos después todavía llegaba al rastreador.
+- Se repitió midiendo el tiempo. En iOS 18, una vuelta bloqueó en la primera carga y otra dejó pasar la primera y cortó la segunda. Es decir, Safari da las listas por activas antes de aplicarlas.
+- Desde la 0.4.2 la ventana de Safari avisa de que puede tardar uno o dos minutos y pide recargar las páginas abiertas. No se ha medido en un iPhone real.
+- Con la 0.4.2: iOS 18 pasa dos veces de dos e iOS 26 una de dos. La otra se paró después de «3 de 3» y antes de cargar la página, porque un botón se cerró solo antes del toque de la prueba. No llegó a comprobar el bloqueo.
+
 ### Lo que la prueba ha enseñado
 
 - En nuestras pruebas la extensión no salía en Ajustes, Apps, Safari, Extensiones hasta haber abierto la app una vez. La guía de la app ya pide abrirla primero.

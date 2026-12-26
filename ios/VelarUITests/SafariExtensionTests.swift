@@ -122,7 +122,7 @@ final class SafariExtensionTests: XCTestCase {
             // Un aviso puede desaparecer solo entre la comprobación y el toque: se toca por
             // coordenadas, que no da error si el botón ya no está.
             let button = safari.buttons[label]
-            if button.waitForExistence(timeout: 1) && button.isHittable { press(button) }
+            if button.waitForExistence(timeout: 1) && button.isHittable { _ = pressIfPresent(button) }
         }
     }
 
@@ -171,7 +171,7 @@ final class SafariExtensionTests: XCTestCase {
         let deadline = Date().addingTimeInterval(150)
         while !score.exists && Date() < deadline {
             if taps < 4 && fix.exists && fix.isEnabled {
-                press(fix)
+                _ = pressIfPresent(fix)
                 taps += 1
                 print("VELAR toque \(taps) en «Fix everything recommended»")
             }
@@ -185,7 +185,7 @@ final class SafariExtensionTests: XCTestCase {
         XCTAssertTrue(delayNotice.waitForExistence(timeout: 10), "falta el aviso de que Safari tarda en aplicar los cambios")
         for label in ["Done", "Close"] {
             let button = safari.buttons[label]
-            if button.exists { press(button); break }
+            if button.exists && pressIfPresent(button) { break }
         }
         return true
     }
@@ -200,6 +200,15 @@ final class SafariExtensionTests: XCTestCase {
     }
 
     /// Toca por coordenadas: algunos botones de Safari no admiten el toque normal de accesibilidad.
+    /// Para botones de Safari que pueden desaparecer solos justo antes del toque: si ya no
+    /// está, devuelve false en vez de hacer fallar la prueba.
+    private func pressIfPresent(_ element: XCUIElement) -> Bool {
+        guard let frame = try? element.snapshot().frame, !frame.isEmpty else { return false }
+        safari.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+        return true
+    }
+
     private func press(_ element: XCUIElement) {
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }

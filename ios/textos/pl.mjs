@@ -14,6 +14,7 @@ export default {
     progress: "Wykonane: {done} z {total}",
     done: "Wykonane",
     pending: "Do zrobienia",
+    planStored: "Zaznaczenia są przechowywane tylko na tym iPhonie.",
   },
   enableSteps: [
     "Otwórz tę aplikację raz, a potem przejdź do: Ustawienia, Aplikacje, Safari.",

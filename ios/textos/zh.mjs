@@ -14,6 +14,7 @@ export default {
     progress: "已完成 {done} 项，共 {total} 项",
     done: "已完成",
     pending: "待完成",
+    planStored: "勾选记录只保存在此 iPhone 上。",
   },
   enableSteps: [
     "打开一次本 App，然后前往设置、App、Safari浏览器。",

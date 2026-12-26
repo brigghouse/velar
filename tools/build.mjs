@@ -62,8 +62,15 @@ async function writeIosPlan() {
   const LANGS = Object.keys(TEXTS);
   const dicts = {};
   for (const code of LANGS) dicts[code] = (await import(`../extension/i18n/${code}.js`)).default;
-  const language = (dict) => ({
-    title: dict.plan.title, intro: dict.plan.intro, how: dict.plan.how, open: dict.plan.open,
+  // La última frase de la introducción dice dónde se guardan las marcas: en la app es el iPhone.
+  const introFor = (code) => {
+    const sentences = dicts[code].plan.intro.split(/(?<=[.。।])\s*/).filter(Boolean);
+    if (sentences.length !== 3) throw new Error(`La introducción del plan en «${code}» debe tener tres frases`);
+    const gap = ['zh', 'ja'].includes(code) ? '' : ' ';
+    return [...sentences.slice(0, 2), TEXTS[code].ui.planStored].join(gap);
+  };
+  const language = (dict, code) => ({
+    title: dict.plan.title, intro: introFor(code), how: dict.plan.how, open: dict.plan.open,
     areas: dict.plan.areas, items: dict.plan.items,
   });
   const used = Object.fromEntries(PLAN.filter((step) => step.link).map((step) => [step.link, LINKS[step.link]]));
@@ -71,7 +78,7 @@ async function writeIosPlan() {
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'plan.json'), `${JSON.stringify({
     areas: PLAN_AREAS, steps: PLAN, links: used,
-    languages: Object.fromEntries(LANGS.map((code) => [code, language(dicts[code])])),
+    languages: Object.fromEntries(LANGS.map((code) => [code, language(dicts[code], code)])),
   }, null, 2)}\n`);
   writeFileSync(join(out, 'textos.json'), `${JSON.stringify({ groups: GUIDE_GROUPS, guides: GUIDES, languages: TEXTS }, null, 2)}\n`);
 }

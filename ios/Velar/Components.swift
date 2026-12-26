@@ -45,10 +45,9 @@ struct CheckRow<Detail: View>: View {
                     .strikethrough(isDone)
                     .padding(.horizontal, isDone ? 0 : 4)
                     .background(isDone ? Color.clear : Color("Marker"))
+                // Cada texto lleva su propio fixedSize: si no, la lista recorta a veces la última línea.
                 detail()
             }
-            // Sin esto, SwiftUI recorta a veces la última línea en los idiomas de frases largas.
-            .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 4)
     }

@@ -14,6 +14,7 @@ export default {
     progress: "Făcute: {done} din {total}",
     done: "Făcut",
     pending: "De făcut",
+    planStored: "Bifele sunt salvate doar pe acest iPhone.",
   },
   enableSteps: [
     "Deschide o dată această aplicație, apoi mergi la Configurări, Aplicații, Safari.",

@@ -14,6 +14,7 @@ export default {
     progress: "{done} von {total} erledigt",
     done: "Erledigt",
     pending: "Offen",
+    planStored: "Die Häkchen werden nur auf diesem iPhone gespeichert.",
   },
   enableSteps: [
     "Öffne diese App einmal und gehe dann zu Einstellungen, Apps, Safari.",

@@ -14,6 +14,7 @@ export default {
     progress: "Tamamlanan: {done} / {total}",
     done: "Tamamlandı",
     pending: "Bekliyor",
+    planStored: "İşaretler yalnızca bu iPhone’da saklanır.",
   },
   enableSteps: [
     "Bu uygulamayı bir kez açın, ardından Ayarlar, Uygulamalar, Safari bölümüne gidin.",

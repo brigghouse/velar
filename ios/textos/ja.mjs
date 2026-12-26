@@ -14,6 +14,7 @@ export default {
     progress: "{total} 件中 {done} 件完了",
     done: "完了",
     pending: "未完了",
+    planStored: "チェックはこの iPhone にのみ保存されます。",
   },
   enableSteps: [
     "このアプリを一度開いてから、設定、アプリ、Safari の順に進みます。",

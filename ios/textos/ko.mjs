@@ -14,6 +14,7 @@ export default {
     progress: "{total}개 중 {done}개 완료",
     done: "완료",
     pending: "남음",
+    planStored: "체크 표시는 이 iPhone에만 저장돼요.",
   },
   enableSteps: [
     "이 앱을 한 번 연 다음 설정, 앱, Safari로 이동하세요.",

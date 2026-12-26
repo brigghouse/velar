@@ -14,6 +14,7 @@ export default {
     progress: "{done} van {total} gedaan",
     done: "Gedaan",
     pending: "Te doen",
+    planStored: "De vinkjes worden alleen op deze iPhone bewaard.",
   },
   enableSteps: [
     "Open deze app één keer en ga dan naar Instellingen, Apps, Safari.",

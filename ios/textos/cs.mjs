@@ -14,6 +14,7 @@ export default {
     progress: "Hotovo: {done} z {total}",
     done: "Hotovo",
     pending: "Zbývá",
+    planStored: "Zaškrtnutí se ukládají jen v tomto iPhonu.",
   },
   enableSteps: [
     "Jednou otevřete tuto aplikaci a pak přejděte do Nastavení, Aplikace, Safari.",

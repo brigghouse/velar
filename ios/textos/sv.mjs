@@ -14,6 +14,7 @@ export default {
     progress: "{done} av {total} klara",
     done: "Klart",
     pending: "Att göra",
+    planStored: "Bockarna sparas bara på den här iPhonen.",
   },
   enableSteps: [
     "Öppna den här appen en gång och gå sedan till Inställningar, Appar, Safari.",

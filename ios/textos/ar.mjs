@@ -14,6 +14,7 @@ export default {
     progress: "المنجز: {done} من {total}",
     done: "تم",
     pending: "لم يتم بعد",
+    planStored: "تُحفظ العلامات على هذا الـ iPhone فقط.",
   },
   enableSteps: [
     "افتح هذا التطبيق مرة واحدة، ثم انتقل إلى الإعدادات، التطبيقات، Safari.",

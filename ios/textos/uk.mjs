@@ -14,6 +14,7 @@ export default {
     progress: "Виконано: {done} з {total}",
     done: "Виконано",
     pending: "Не виконано",
+    planStored: "Позначки зберігаються лише на цьому iPhone.",
   },
   enableSteps: [
     "Відкрийте цю програму один раз, а потім перейдіть у Параметри, Програми, Safari.",

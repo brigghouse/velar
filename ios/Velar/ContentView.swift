@@ -99,7 +99,9 @@ private struct DeviceTab: View {
                                 toggle: { doneRaw = DoneSet.toggled(doneRaw, id: guide.id, known: known) }
                             ) {
                                 Text(guide.path).font(.caption).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(guide.why).font(.subheadline)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }
@@ -177,10 +179,10 @@ private struct PlanRow: View {
 
     var body: some View {
         CheckRow(title: copy?.title ?? step.id, isDone: isDone, toggle: toggle) {
-            Text(copy?.why ?? "").font(.subheadline)
+            Text(copy?.why ?? "").font(.subheadline).fixedSize(horizontal: false, vertical: true)
             DisclosureGroup(texts.how) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(copy?.how ?? "").font(.subheadline)
+                    Text(copy?.how ?? "").font(.subheadline).fixedSize(horizontal: false, vertical: true)
                     if let url = PlanStore.url(for: step) {
                         Link(texts.open, destination: url).font(.subheadline.weight(.semibold))
                     }

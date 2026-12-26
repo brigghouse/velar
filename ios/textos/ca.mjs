@@ -14,6 +14,7 @@ export default {
     progress: "{done} de {total} fets",
     done: "Fet",
     pending: "Pendent",
+    planStored: "Les marques només es desen en aquest iPhone.",
   },
   enableSteps: [
     "Obre aquesta app una vegada i després ves a Configuració, Apps, Safari.",

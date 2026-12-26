@@ -64,6 +64,7 @@ const es = {
     progress: '{done} de {total} hechos',
     done: 'Hecho',
     pending: 'Pendiente',
+    planStored: 'Las marcas se guardan solo en este iPhone.',
   },
   enableSteps: [
     'Abre esta app una vez y luego ve a Ajustes, Apps, Safari.',
@@ -123,6 +124,7 @@ const en = {
     progress: '{done} of {total} done',
     done: 'Done',
     pending: 'Pending',
+    planStored: 'Ticks are stored only on this iPhone.',
   },
   enableSteps: [
     'Open this app once, then go to Settings, Apps, Safari.',
@@ -182,6 +184,7 @@ const fr = {
     progress: '{done} faits sur {total}',
     done: 'Fait',
     pending: 'À faire',
+    planStored: 'Les coches sont enregistrées uniquement sur cet iPhone.',
   },
   enableSteps: [
     'Ouvrez cette app une fois, puis allez dans Réglages, Apps, Safari.',
@@ -241,6 +244,7 @@ const it = {
     progress: '{done} fatti su {total}',
     done: 'Fatto',
     pending: 'Da fare',
+    planStored: 'Le spunte sono salvate solo su questo iPhone.',
   },
   enableSteps: [
     'Apri questa app una volta, poi vai in Impostazioni, App, Safari.',
@@ -300,6 +304,7 @@ const pt = {
     progress: '{done} de {total} feitos',
     done: 'Feito',
     pending: 'Pendente',
+    planStored: 'As marcas ficam guardadas só neste iPhone.',
   },
   enableSteps: [
     'Abra este app uma vez e depois vá em Ajustes, Apps, Safari.',

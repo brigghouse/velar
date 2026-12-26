@@ -14,6 +14,7 @@ export default {
     progress: "{done} dari {total} selesai",
     done: "Selesai",
     pending: "Belum",
+    planStored: "Centang hanya disimpan di iPhone ini.",
   },
   enableSteps: [
     "Buka app ini sekali, lalu buka Pengaturan, App, Safari.",
