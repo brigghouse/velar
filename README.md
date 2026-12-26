@@ -1,5 +1,7 @@
 # Velar
 
+Página del proyecto: https://brigghouse.github.io/velar/
+
 Revisor de privacidad gratuito y de código abierto. Mira qué deja ver tu navegador, te lo explica sin tecnicismos y lo arregla con un clic. Todo se puede deshacer.
 
 Sin servidores, sin cuentas, sin telemetría y sin versión de pago.
@@ -32,7 +34,7 @@ Además:
 - **Informe.** Un resumen de tu revisión que puedes copiar, sin sitios ni historial.
 - **Modo estricto.** Un clic activa todo lo recomendado y las protecciones extra que no piden permisos.
 - **Informe de web rota.** Si una web falla, Velar prepara una incidencia de GitHub con el sitio y la versión. Ves el texto antes y solo se publica si tú lo envías.
-- **Cinco idiomas.** Español, inglés, francés, italiano y portugués.
+- **23 idiomas.** Español, inglés, francés, italiano, portugués, catalán, euskera, gallego, alemán, neerlandés, sueco, polaco, checo, rumano, turco, ucraniano, ruso, árabe, hindi, indonesio, chino, japonés y coreano. Las traducciones son automáticas y se agradecen correcciones.
 
 ## En qué se diferencia
 
@@ -43,7 +45,7 @@ Además:
 | Recursos visibles desde las webs | Ninguno | Varios, lo que permite detectar la extensión |
 | Peticiones de red propias | Ninguna, y el navegador lo impide | Actualizaciones de listas, estadísticas o ambas |
 | Cambios al instalar | Ninguno hasta que tú lo pidas | Activación automática |
-| Explicación de cada punto | Sí, en español, inglés, francés, italiano y portugués | Rara vez |
+| Explicación de cada punto | Sí, en 23 idiomas | Rara vez |
 
 El análisis completo, con los permisos reales de cada competidor, está en [docs/COMPETENCIA.md](docs/COMPETENCIA.md).
 

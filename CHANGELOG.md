@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.4.0 (26 de diciembre de 2026)
+
+- 23 idiomas. Se añaden catalán, euskera, gallego, alemán, neerlandés, sueco, polaco, checo, rumano, turco, ucraniano, ruso, árabe, hindi, indonesio, chino simplificado, japonés y coreano. El árabe se ve de derecha a izquierda. Son traducciones automáticas revisadas por programa, no por hablantes nativos: si ves un error, avisa.
+- Cada idioma se carga solo cuando se usa, así que la ventana no pesa más que antes.
+- En Safari, Velar ya no pide el permiso de pestaña activa, que iOS presentaba como acceso al historial de navegación. Los sitios en pausa se escriben a mano en la propia ventana. A cambio, en Safari no aparece el informe de web rota, que necesitaba saber en qué sitio estás.
+- Corregido en la app de iPhone: la tipografía de Velar no se empaquetaba y Safari usaba una de sustitución.
+- Listas de bloqueo del 26 de diciembre, las primeras que propone el flujo semanal.
+- Página web del proyecto publicada en https://brigghouse.github.io/velar/
+- Flujo manual de TestFlight, a falta de los secretos de Apple.
+
 ## 0.3.3 (25 de diciembre de 2026)
 
 - «Arreglar todo» y el modo estricto activan todas las listas en una sola petición. Antes iban una a una y, si se cerraba la ventana a mitad, podían quedar sin activar las últimas.

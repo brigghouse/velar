@@ -65,7 +65,7 @@ La 0.3.3 activa las listas en una sola petición y avisa si no quedan activas, a
 ### Lo que la prueba ha enseñado
 
 - En nuestras pruebas la extensión no salía en Ajustes, Apps, Safari, Extensiones hasta haber abierto la app una vez. La guía de la app ya pide abrirla primero.
-- Safari describe el permiso `activeTab` como «Historial de navegación: puede ver tu historial en la página de la pestaña actual cuando usas la extensión». Es exacto (Velar lee el nombre del sitio al abrir su ventana, para la pausa por sitio), pero llama la atención en una herramienta de privacidad. Alternativa: quitar `activeTab` en la variante de Safari y que la pausa por sitio se escriba a mano.
+- Safari presentaba el permiso `activeTab` como acceso al «Historial de navegación» de la pestaña actual. Desde la 0.4.0 la variante de Safari no lo pide: los sitios en pausa se escriben a mano en la ventana de Velar.
 - En el simulador, activar todas las listas tarda más de seis segundos. Durante ese rato el botón muestra «Aplicando…».
 
 ## Idiomas y nombres de los ajustes

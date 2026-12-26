@@ -36,12 +36,18 @@ Cada ciclo tiene tres partes: planificar, construir con pruebas y comprobar en u
 - Listas activadas en un solo paso y comprobadas.
 - App de iPhone en cinco idiomas. Falta ver las pantallas en cada idioma.
 
+### 0.4.0
+- 23 idiomas en la extensión.
+- Safari sin permiso de pestaña activa.
+- Página web publicada y flujo semanal de listas funcionando.
+
 ## Siguiente ciclo
 
 | Prioridad | Qué | Por qué | Cómo se comprueba |
 | --- | --- | --- | --- |
 | 1 | Repetir la prueba de Safari en un iPhone real | En el simulador pasa en iOS 18 y 26, aunque en iOS 26 hubo un fallo sin explicar el 25 de diciembre | Capturas en un iPhone 13 |
-| 3 | Flujo de TestFlight | Para que cualquiera pueda probar la app | Compilación firmada subida desde GitHub |
+| 2 | Primera subida a TestFlight | El flujo está listo; faltan la ficha de la app y los secretos de Apple | Compilación instalada en un iPhone |
+| 3 | App de iPhone en los idiomas nuevos | La extensión ya los tiene | Nombres de ajustes recogidos de iOS en cada idioma |
 
 ## Ideas en estudio
 

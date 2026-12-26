@@ -43,7 +43,7 @@ Una extensión de privacidad mal hecha empeora las cosas. Estas son las amenazas
 
 `npm test` y `npm run test:e2e` fallan si deja de cumplirse alguna:
 
-1. Los permisos son solo `privacy`, `declarativeNetRequest`, `storage` y `activeTab`.
+1. Los permisos son solo `privacy`, `declarativeNetRequest`, `storage` y `activeTab`. En Safari, solo `declarativeNetRequest` y `storage`.
 2. No hay `host_permissions`, `content_scripts`, `web_accessible_resources` ni `externally_connectable`.
 3. Ningún conjunto de reglas está activo al instalar.
 4. El código no contiene `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `eval`, `innerHTML` ni API invasivas.
