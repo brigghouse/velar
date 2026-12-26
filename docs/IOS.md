@@ -71,12 +71,15 @@ La 0.4.0 falló en iOS 18: Velar decía «3 de 3» y el rastreador pasaba. La pr
 | iOS 18, vuelta 1 | 0 s | 6 s y 6 s |
 | iOS 18, vuelta 2 | 0 s | 11 s y 6 s |
 | iOS 26, vuelta 1 | 0 s | 12 s y 11 s |
+| iOS 26, vuelta 2 | 0 s | 8 s y 11 s |
+
+Con la 0.4.4 se repitieron las cuatro vueltas con el mismo resultado: 0 s con Safari abierto y entre 5 y 11 s recién abierto.
 
 - En una versión anterior de la prueba, que abría Safari de cero en cada carga, una vuelta de iOS 18 no bloqueó en ninguna de las cinco cargas.
 - Es un fallo conocido de Safari: [otros desarrolladores lo describieron en iOS 18](https://developer.apple.com/forums/thread/767080) y Safari Technology Preview 258 [anuncia un arreglo](https://ppc.land/apples-safari-preview-drops-the-unload-event-that-analytics-scripts-used/). No hay fecha para iOS.
 - Los tiempos son de simuladores lentos. Falta medirlo en un iPhone real.
 - Velar lo avisa en su ventana y pide recargar la primera página.
-- Salida prevista: un bloqueador de contenido nativo dentro de la app, que no usa este mecanismo. Hay que comprobar que cubre esos segundos.
+- Salida prevista: un bloqueador de contenido nativo dentro de la app, que no usa este mecanismo. Está en pruebas en la rama `bloqueador-ios`. En el simulador de iOS 26, con solo ese bloqueador encendido, el rastreador se cortó en la primera carga las cuatro veces que se abrió Safari de cero. En iOS 18 falta medirlo.
 
 ### Lo que la prueba ha enseñado
 
