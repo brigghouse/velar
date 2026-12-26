@@ -58,7 +58,8 @@ function build(target, outDir) {
 async function writeIosPlan() {
   const { PLAN, PLAN_AREAS } = await import('../extension/core/plan.js');
   const { LINKS } = await import('../extension/ui/dom.js');
-  const { LANGS } = await import('../extension/core/langs.js');
+  const { TEXTS, GUIDES, GUIDE_GROUPS } = await import('../ios/textos.mjs');
+  const LANGS = Object.keys(TEXTS);
   const dicts = {};
   for (const code of LANGS) dicts[code] = (await import(`../extension/i18n/${code}.js`)).default;
   const language = (dict) => ({
@@ -72,7 +73,6 @@ async function writeIosPlan() {
     areas: PLAN_AREAS, steps: PLAN, links: used,
     languages: Object.fromEntries(LANGS.map((code) => [code, language(dicts[code])])),
   }, null, 2)}\n`);
-  const { TEXTS, GUIDES, GUIDE_GROUPS } = await import('../ios/textos.mjs');
   writeFileSync(join(out, 'textos.json'), `${JSON.stringify({ groups: GUIDE_GROUPS, guides: GUIDES, languages: TEXTS }, null, 2)}\n`);
 }
 

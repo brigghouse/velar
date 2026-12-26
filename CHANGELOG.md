@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.4.1 (26 de diciembre de 2026)
+
+- App de iPhone en 21 idiomas, con los nombres de los ajustes recogidos del propio iOS en cada uno. El árabe se ve de derecha a izquierda. En euskera y gallego no hay, porque iOS no tiene esos idiomas.
+- Prueba que abre la app en cada idioma y guarda sus pantallas.
+
 ## 0.4.0 (26 de diciembre de 2026)
 
 - 23 idiomas. Se añaden catalán, euskera, gallego, alemán, neerlandés, sueco, polaco, checo, rumano, turco, ucraniano, ruso, árabe, hindi, indonesio, chino simplificado, japonés y coreano. El árabe se ve de derecha a izquierda. Son traducciones automáticas revisadas por programa, no por hablantes nativos: si ves un error, avisa.

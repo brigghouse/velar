@@ -7,6 +7,23 @@
 // de un interruptor, el texto lo describe con palabras propias y sin comillas, para no dar por
 // literal un nombre que no se ha comprobado.
 
+import ca from './textos/ca.mjs';
+import de from './textos/de.mjs';
+import nl from './textos/nl.mjs';
+import sv from './textos/sv.mjs';
+import pl from './textos/pl.mjs';
+import cs from './textos/cs.mjs';
+import ro from './textos/ro.mjs';
+import tr from './textos/tr.mjs';
+import uk from './textos/uk.mjs';
+import ru from './textos/ru.mjs';
+import ar from './textos/ar.mjs';
+import hi from './textos/hi.mjs';
+import idTexts from './textos/id.mjs';
+import zh from './textos/zh.mjs';
+import ja from './textos/ja.mjs';
+import ko from './textos/ko.mjs';
+
 export const GUIDE_GROUPS = Object.freeze(['safari', 'system', 'apps', 'account']);
 
 export const GUIDES = Object.freeze([
@@ -326,4 +343,7 @@ const pt = {
   ],
 };
 
-export const TEXTS = Object.freeze({ es, en, fr, it, pt });
+// Euskera y gallego no están: iOS no tiene esos idiomas, así que la app usa el siguiente del iPhone.
+export const TEXTS = Object.freeze({
+  es, en, fr, it, pt, ca, de, nl, sv, pl, cs, ro, tr, uk, ru, ar, hi, id: idTexts, zh, ja, ko,
+});

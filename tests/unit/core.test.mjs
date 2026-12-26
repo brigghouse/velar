@@ -276,6 +276,9 @@ test('la app de iPhone tiene los mismos textos en todos sus idiomas y cita bien 
   const { TEXTS, GUIDES, GUIDE_GROUPS } = await import('../../ios/textos.mjs');
   for (const code of Object.keys(TEXTS)) assert.ok(LANGS.includes(code));
   assert.ok(TEXTS.en, 'el inglés es el idioma de reserva');
+  const swift = readFileSync(join(root, 'ios', 'Velar', 'Texts.swift'), 'utf8');
+  const listed = [...swift.match(/supported = \[([^\]]+)\]/)[1].matchAll(/"([a-z]{2})"/g)].map((match) => match[1]);
+  assert.deepEqual(listed.sort(), Object.keys(TEXTS).sort(), 'Texts.swift y textos.mjs deben tener los mismos idiomas');
   const reference = shape(TEXTS.es);
   for (const [code, texts] of Object.entries(TEXTS)) {
     assert.deepEqual(shape(texts), reference, `claves de ${code}`);

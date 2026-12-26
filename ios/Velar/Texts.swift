@@ -29,7 +29,9 @@ struct TextsFile: Decodable {
 }
 
 enum Texts {
-    static let supported = ["es", "en", "fr", "it", "pt"]
+    static let supported = ["es", "en", "fr", "it", "pt", "ca", "de", "nl", "sv", "pl", "cs", "ro", "tr", "uk", "ru", "ar", "hi", "id", "zh", "ja", "ko"]
+
+    static let isRightToLeft = code == "ar"
 
     /// Idioma de la app: el primero de los preferidos del iPhone que Velar tenga; si no, inglés.
     static let code: String = {

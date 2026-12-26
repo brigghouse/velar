@@ -1,6 +1,6 @@
 # Ficha para Chrome Web Store
 
-Última actualización: 24 de diciembre de 2026. Versión 0.4.0. Estado: sin enviar.
+Última actualización: 24 de diciembre de 2026. Versión 0.4.1. Estado: sin enviar.
 
 ## Nombre
 
@@ -76,6 +76,7 @@ Código remoto: no se usa. Todo el código y todas las listas van dentro del paq
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
 | 0.1.0 | 24/12/2026 | Primera versión. |
+| 0.4.1 | 26/12/2026 | Solo cambia la app de iPhone. |
 | 0.4.0 | 26/12/2026 | 23 idiomas y listas del 26 de diciembre. |
 | 0.3.3 | 25/12/2026 | Activación de las listas en un solo paso y comprobada. |
 | 0.3.2 | 25/12/2026 | Paquetes reproducibles y texto de límites corregido. |

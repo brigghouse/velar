@@ -70,7 +70,7 @@ La 0.3.3 activa las listas en una sola petición y avisa si no quedan activas, a
 
 ## Idiomas y nombres de los ajustes
 
-La app está en español, inglés, francés, italiano y portugués. Los textos están en `ios/textos.mjs` y `tools/build.mjs --ios` los convierte en `textos.json`.
+La app está en 21 idiomas, todos los de la extensión salvo euskera y gallego, que iOS no tiene. Los textos están en `ios/textos.mjs` y `ios/textos/` y `tools/build.mjs --ios` los convierte en `textos.json`.
 
 Los nombres de ajustes y pantallas de iOS salen del propio sistema. El flujo manual «Nombres de los ajustes de iOS» (`ajustes.yml`) abre Ajustes en cada idioma en un simulador y guarda el árbol de accesibilidad de la raíz, Privacidad y seguridad, Apps, Safari y Avanzado. Los ajustes tienen identificadores que no cambian con el idioma, así que cada identificador se empareja con su nombre.
 
