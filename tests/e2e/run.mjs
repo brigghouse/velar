@@ -258,21 +258,26 @@ try {
   await popup.screenshot({ path: join(shots, 'popup-claro.png'), fullPage: true });
   const dark = await openUi(context, id, 'popup.html', { viewport: { width: 384, height: 600 }, scheme: 'dark' });
   await dark.screenshot({ path: join(shots, 'popup-oscuro.png'), fullPage: true });
-  const titles = { en: /Well protected/, fr: /Bien protégé/, it: /Ben protetto/, pt: /Bem protegido/, es: /Bien protegido/ };
-  for (const [code, title] of Object.entries(titles)) {
+  const { LANGS, direction } = await import('../../extension/core/langs.js');
+  const { loadDictionary } = await import('../../extension/i18n/index.js');
+  for (const code of LANGS.filter((item) => item !== 'es').concat('es')) {
+    const texts = await loadDictionary(code);
     await dark.selectOption('.lang select', code);
     await dark.waitForFunction(
-      ([lang, source]) => document.documentElement.lang === lang
-        && new RegExp(source).test(document.querySelector('.score-title')?.textContent ?? ''),
-      [code, title.source],
+      ([lang, title]) => document.documentElement.lang === lang && document.querySelector('.score-title')?.textContent === title,
+      [code, texts.app.scoreHigh],
     );
-    const untranslated = await dark.evaluate(() => [...document.querySelectorAll('h2, h3, button, p')]
-      .map((node) => node.textContent).filter((text) => /^[a-z]+[A-Z]\w+$/.test(text.trim())));
-    assert.deepEqual(untranslated, [], `claves sin traducir en ${code}`);
+    const look = await dark.evaluate(() => ({
+      dir: document.documentElement.dir,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      raw: [...document.querySelectorAll('h2, h3, button, p')].map((node) => node.textContent.trim()).filter((text) => /^[a-z]+[A-Z]\w+$/.test(text)),
+    }));
+    assert.deepEqual(look, { dir: direction(code), overflow: false, raw: [] }, `aspecto en ${code}`);
+    if (['ar', 'de', 'ja', 'pl'].includes(code)) await dark.screenshot({ path: join(root, 'tests', 'e2e', 'screenshots', `idioma-${code}.png`) });
   }
   await popup.close();
   await dark.close();
-  step('la ventana emergente funciona en claro y oscuro y en español, inglés, francés, italiano y portugués');
+  step(`la ventana emergente funciona en claro y oscuro y cabe en los ${LANGS.length} idiomas, con el árabe de derecha a izquierda`);
 
   // ---------- Informe de web rota ----------
   const reportHref = await page.evaluate(async () => {

@@ -30,7 +30,9 @@ export function manifestFor(target) {
   }
   if (target === 'safari') {
     // Safari no tiene la API de ajustes de privacidad del navegador.
-    manifest.permissions = manifest.permissions.filter((p) => p !== 'privacy');
+    // «activeTab» tampoco va: Safari lo presenta como acceso al historial de navegación.
+    // Sin él, los sitios en pausa se escriben a mano en la propia ventana.
+    manifest.permissions = manifest.permissions.filter((p) => p !== 'privacy' && p !== 'activeTab');
     manifest.background = { scripts: ['background.js'], persistent: false };
     delete manifest.incognito;
     // Safari convierte cada dominio en una regla propia y tiene un tope: la lista grande se queda fuera.

@@ -23,7 +23,7 @@ El catálogo completo, con la dirección de cada archivo, está en `tools/source
 ## Tipografía
 
 - **Archivo**, de Omnibus-Type (https://github.com/Omnibus-Type/Archivo), licencia SIL Open Font 1.1. Texto de la licencia en `extension/fonts/OFL.txt`.
-- Archivo distribuido a través de Fontsource (`@fontsource-variable/archivo` 5.3.1), subconjunto latino.
+- Archivo distribuido a través de Fontsource (`@fontsource-variable/archivo` 5.3.1), subconjunto latino, y 6.0.0, subconjunto latino ampliado.
 
 ## Herramientas de desarrollo
 

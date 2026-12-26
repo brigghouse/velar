@@ -89,7 +89,14 @@ test('el código no contiene formas de enviar datos ni de ejecutar texto', () =>
     [/chrome\.cookies|\.history\b|webRequest|\.scripting\b|\.debugger\b|nativeMessaging/, 'API invasiva'],
   ];
   for (const path of code.filter((item) => item.endsWith('.js'))) {
-    const text = readFileSync(path, 'utf8');
+    let text = readFileSync(path, 'utf8');
+    if (path.endsWith(join('i18n', 'index.js'))) {
+      // Única excepción: cargar un idioma. Solo valen rutas fijas a archivos de esa carpeta.
+      const loads = [...text.matchAll(/\bimport\s*\(([^)]*)\)/g)].map((match) => match[1]);
+      assert.ok(loads.length > 0);
+      for (const load of loads) assert.match(load, /^'\.\/[a-z]{2}\.js'$/, `carga no permitida: ${load}`);
+      text = text.replace(/\bimport\s*\('\.\/[a-z]{2}\.js'\)/g, '');
+    }
     for (const [pattern, name] of banned) {
       assert.ok(!pattern.test(text), `${relative(root, path)} usa ${name}`);
     }
@@ -223,4 +230,18 @@ test('los paquetes son reproducibles: dos compilaciones dan los mismos bytes y u
   }
   assert.equal(manifest.manifest_version, 3);
   assert.equal(createHash('sha256').update(zip).digest('hex'), sumsA.find((line) => line.endsWith('velar-firefox.zip')).slice(0, 64));
+});
+
+test('Safari no pide ver la pestaña actual y la app de iPhone empaqueta todas las carpetas', async () => {
+  const { manifestFor, buildAll } = await import('../../tools/build.mjs');
+  assert.deepEqual([...manifestFor('safari').permissions].sort(), ['declarativeNetRequest', 'storage']);
+  assert.ok(manifestFor('chromium').permissions.includes('activeTab'));
+  const { mkdtempSync, readdirSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const out = mkdtempSync(join(tmpdir(), 'velar-ios-'));
+  buildAll(out);
+  const project = readFileSync(join(root, 'ios', 'project.yml'), 'utf8');
+  for (const name of readdirSync(join(out, 'safari'))) {
+    assert.ok(project.includes(`VelarExtension/Resources/${name}\n`), `falta ${name} en ios/project.yml`);
+  }
 });

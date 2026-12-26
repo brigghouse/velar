@@ -11,6 +11,16 @@
   font-display: block;
 }
 
+/* Letras de polaco, checo, rumano, turco y otras lenguas con alfabeto latino ampliado. */
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin-ext-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+  unicode-range: U+100-130, U+132-151, U+154-17F, U+18F, U+192, U+1C4-1DC, U+1FA-21B, U+22A-22D, U+237, U+259, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+20A9-20BD;
+}
+
 :root {
   color-scheme: light dark;
   --paper: #e9edf5;
@@ -143,7 +153,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .item-title { font: 700 15px/1.3 var(--type); display: inline; }
 .item[data-status="pending"] .item-title {
   background: var(--marker); color: var(--marker-ink);
-  padding: 1px 4px; margin-left: -4px; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  padding: 1px 4px; margin-inline-start: -4px; box-decoration-break: clone; -webkit-box-decoration-break: clone;
 }
 .item-state { color: var(--pencil); font-size: 12.5px; margin-top: 3px; }
 .item-help { color: var(--pencil); font-size: 12.5px; margin-top: 6px; }
@@ -152,7 +162,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 
 details.more { margin-top: 6px; }
 details.more > summary { cursor: pointer; width: fit-content; color: var(--stamp); font-weight: 600; font-size: 13px; }
-details.more dl { margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--rule); }
+details.more dl { margin-top: 8px; padding-inline-start: 12px; border-inline-start: 2px solid var(--rule); }
 dt { font-weight: 700; font-size: 12.5px; margin-top: 10px; }
 dt:first-child { margin-top: 0; }
 dd { max-width: 62ch; }
@@ -160,7 +170,7 @@ dd { max-width: 62ch; }
 /* Sitios en pausa y textos */
 .prose { padding-top: 10px; }
 .prose p { max-width: 64ch; }
-.prose ul { padding-left: 18px; margin-top: 4px; }
+.prose ul { padding-inline-start: 18px; margin-top: 4px; }
 .prose li { margin: 7px 0; max-width: 64ch; }
 .prose .list { margin-top: 8px; padding: 0; list-style: none; }
 .prose .list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; max-width: none; }
@@ -194,7 +204,7 @@ a { color: var(--stamp); font-weight: 600; text-underline-offset: 3px; }
 .signal { display: grid; grid-template-columns: minmax(150px, 1fr) 2fr; column-gap: 18px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
 .signal-label { font: 700 14px/1.35 var(--type); }
 .signal-value { font: 600 14px/1.35 var(--type); overflow-wrap: anywhere; }
-.signal[data-level="high"] .signal-value { background: var(--marker); color: var(--marker-ink); padding: 1px 4px; margin-left: -4px; width: fit-content; }
+.signal[data-level="high"] .signal-value { background: var(--marker); color: var(--marker-ink); padding: 1px 4px; margin-inline-start: -4px; width: fit-content; }
 .signal[data-level="good"] .signal-value { color: var(--stamp); }
 .signal .item-state { grid-column: 2; }
 @media (max-width: 560px) { .signal { grid-template-columns: 1fr; } .signal .item-state { grid-column: 1; } }
@@ -212,6 +222,6 @@ button.box.check { appearance: none; padding: 0; cursor: pointer; background: tr
 .strict .section-intro { padding: 4px 0 0; max-width: 60ch; }
 details.report { padding: 10px 0 12px; border-bottom: 1px solid var(--rule); margin-top: 0; }
 details.report .how { color: var(--pencil); font-size: 12.5px; margin-top: 8px; }
-.preview { margin: 8px 0 0; padding: 8px 10px; border-left: 2px solid var(--rule); font: 500 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.preview { margin: 8px 0 0; padding: 8px 10px; border-inline-start: 2px solid var(--rule); font: 500 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 details.report a.btn { display: inline-block; margin-top: 10px; text-decoration: none; }
 @media (max-width: 520px) { .strict { flex-direction: column; align-items: flex-start; } }

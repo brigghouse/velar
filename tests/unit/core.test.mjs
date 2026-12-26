@@ -8,18 +8,20 @@ import { normalizeHost, sanitizeExceptions, exceptionRules, MAX_EXCEPTIONS } fro
 import { computeScore, gradeFor } from '../../extension/core/score.js';
 import { CHECKS, GROUPS, valueMatches, watchDescriptor } from '../../extension/core/checks.js';
 import { PLAN, PLAN_AREAS, planProgress, sanitizePlanDone } from '../../extension/core/plan.js';
-import es from '../../extension/i18n/es.js';
-import en from '../../extension/i18n/en.js';
-import fr from '../../extension/i18n/fr.js';
-import it from '../../extension/i18n/it.js';
-import pt from '../../extension/i18n/pt.js';
-import { LANGS, LANG_NAMES, matchLanguage } from '../../extension/core/langs.js';
+import { loadDictionary } from '../../extension/i18n/index.js';
+import { LANGS, LANG_NAMES, direction, matchLanguage } from '../../extension/core/langs.js';
 
-const DICTS = { es, en, fr, it, pt };
 import {
   parseLine, buildRuleset, buildParamsRuleset, buildGpcRuleset, buildAll, buildDomainRuleset, buildHttpsRuleset,
   parseDomainList, statsModule, TRACKING_PARAMS,
 } from '../../tools/build-rules.mjs';
+
+const DICTS = {};
+for (const code of LANGS) DICTS[code] = await loadDictionary(code);
+const { es, en } = DICTS;
+// Chrome no admite fichas en euskera ni gallego; la interfaz sí los tiene.
+const NO_STORE_LISTING = ['eu', 'gl'];
+const LOCALE_DIRS = { zh: 'zh_CN' };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -122,7 +124,7 @@ function leaves(value, path = '') {
   return Object.entries(value).flatMap(([key, child]) => leaves(child, `${path}.${key}`));
 }
 
-test('los cinco idiomas tienen exactamente las mismas claves, marcadores y comprobaciones', () => {
+test('todos los idiomas tienen exactamente las mismas claves, marcadores y comprobaciones', () => {
   assert.deepEqual(Object.keys(DICTS).sort(), [...LANGS].sort());
   assert.deepEqual(Object.keys(LANG_NAMES).sort(), [...LANGS].sort());
   const reference = shape(es);
@@ -136,9 +138,11 @@ test('los cinco idiomas tienen exactamente las mismas claves, marcadores y compr
       assert.deepEqual(placeholders(text), placeholders(spanish.get(path)), `marcadores de ${code}${path}`);
       assert.ok(!/ [—–] /.test(text), `${code}${path} usa una raya como pausa`);
     }
+    // En chino, japonés y coreano dos caracteres ya pueden ser un título completo.
+    const shortest = ['zh', 'ja', 'ko'].includes(code) ? 2 : 6;
     for (const [id, texts] of Object.entries(dict.checks)) {
       for (const key of ['title', 'what', 'who', 'fix']) {
-        assert.ok(typeof texts[key] === 'string' && texts[key].length > 5, `${code} ${id}.${key}`);
+        assert.ok(typeof texts[key] === 'string' && texts[key].length >= shortest, `${code} ${id}.${key}`);
       }
     }
   }
@@ -149,12 +153,16 @@ test('el idioma se elige por el del navegador y cae en inglés', () => {
   assert.equal(matchLanguage('fr_CA'), 'fr');
   assert.equal(matchLanguage('pt-BR'), 'pt');
   assert.equal(matchLanguage('IT'), 'it');
-  for (const other of ['de-DE', 'ja', '', null, undefined, 'esperanto']) assert.equal(matchLanguage(other), 'en');
+  assert.equal(matchLanguage('zh-Hans-CN'), 'zh');
+  assert.equal(matchLanguage('ar-EG'), 'ar');
+  assert.equal(direction('ar'), 'rtl');
+  assert.equal(direction('es'), 'ltr');
+  for (const other of ['fi-FI', 'xx', '', null, undefined, 'esperanto']) assert.equal(matchLanguage(other), 'en');
 });
 
-test('las fichas de las tiendas existen en los cinco idiomas y caben en el límite', () => {
-  for (const code of LANGS) {
-    const messages = JSON.parse(readFileSync(join(root, 'extension', '_locales', code, 'messages.json'), 'utf8'));
+test('las fichas de las tiendas existen en todos los idiomas admitidos y caben en el límite', () => {
+  for (const code of LANGS.filter((item) => !NO_STORE_LISTING.includes(item))) {
+    const messages = JSON.parse(readFileSync(join(root, 'extension', '_locales', LOCALE_DIRS[code] ?? code, 'messages.json'), 'utf8'));
     assert.ok(messages.extName.message.startsWith('Velar'));
     assert.ok(messages.extName.message.length <= 45, `nombre de ${code}`);
     assert.ok(messages.extDescription.message.length <= 132, `descripción de ${code}`);
@@ -264,9 +272,10 @@ test('el modo estricto nunca incluye lo que pide permisos, lo bloqueado ni lo qu
   assert.equal(isStrictCandidate({ ...base, available: false }), false);
 });
 
-test('la app de iPhone tiene los mismos textos en los cinco idiomas y cita bien el botón de la extensión', async () => {
+test('la app de iPhone tiene los mismos textos en todos sus idiomas y cita bien el botón de la extensión', async () => {
   const { TEXTS, GUIDES, GUIDE_GROUPS } = await import('../../ios/textos.mjs');
-  assert.deepEqual(Object.keys(TEXTS).sort(), [...LANGS].sort());
+  for (const code of Object.keys(TEXTS)) assert.ok(LANGS.includes(code));
+  assert.ok(TEXTS.en, 'el inglés es el idioma de reserva');
   const reference = shape(TEXTS.es);
   for (const [code, texts] of Object.entries(TEXTS)) {
     assert.deepEqual(shape(texts), reference, `claves de ${code}`);

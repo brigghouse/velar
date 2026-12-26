@@ -8,16 +8,11 @@ import { loadState, saveState } from '../core/store.js';
 import { normalizeHost, MAX_EXCEPTIONS } from '../core/hosts.js';
 import { PLAN, PLAN_AREAS, planProgress } from '../core/plan.js';
 import STATS from '../core/stats.js';
-import { LANGS, LANG_NAMES, matchLanguage } from '../core/langs.js';
+import { LANGS, LANG_NAMES, direction, matchLanguage } from '../core/langs.js';
 import { el, externalLink, issueLink } from './dom.js';
 import { collectExposure, summarizeExposure } from './exposure.js';
-import es from '../i18n/es.js';
-import en from '../i18n/en.js';
-import fr from '../i18n/fr.js';
-import it from '../i18n/it.js';
-import pt from '../i18n/pt.js';
+import { loadDictionary } from '../i18n/index.js';
 
-const DICTS = { es, en, fr, it, pt };
 const TABS = ['review', 'exposure', 'plan', 'settings'];
 const GROUP_KEYS = {
   blocking: 'groupBlocking', browser: 'groupBrowser', adtech: 'groupAdtech', vendor: 'groupVendor', extra: 'groupExtra',
@@ -29,7 +24,7 @@ const openItems = new Set();
 
 let state = null;
 let results = [];
-let dict = es;
+let dict = null;
 let busy = false;
 let notice = null;
 let noticeKind = 'warn';
@@ -59,8 +54,12 @@ function pickLanguage() {
   return matchLanguage(uiLanguage());
 }
 
+function canSeeSite() {
+  return (api.runtime.getManifest().permissions ?? []).includes('activeTab');
+}
+
 async function currentSiteHost() {
-  if (mode !== 'popup' || !api.tabs?.query) return null;
+  if (mode !== 'popup' || !canSeeSite() || !api.tabs?.query) return null;
   try {
     const [active] = await api.tabs.query({ active: true, currentWindow: true });
     return normalizeHost(active?.url ?? '');
@@ -85,8 +84,10 @@ async function syncDrift() {
 
 async function refresh() {
   state = await loadState();
-  dict = DICTS[pickLanguage()];
-  document.documentElement.lang = pickLanguage();
+  const lang = pickLanguage();
+  dict = await loadDictionary(lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = direction(lang);
   results = await audit();
   await syncDrift();
   render();
@@ -555,6 +556,8 @@ function reviewView(shown, summary, anyUndo) {
       section(t('sectionPending'), pending),
       section(t('sectionLocked'), locked),
       collapsed(t('sectionDone'), done),
+      // Sin permiso para ver el sitio actual (Safari), la pausa se escribe aquí mismo.
+      canSeeSite() ? null : exceptionsCard(),
     ];
   }
   const byGroup = (group) => shown
