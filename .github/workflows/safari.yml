@@ -14,11 +14,12 @@ concurrency:
 
 jobs:
   safari:
-    name: Extensión dentro de Safari (iOS ${{ matrix.ios }})
+    name: Extensión dentro de Safari (iOS ${{ matrix.ios }}, vuelta ${{ matrix.vuelta }})
     strategy:
       fail-fast: false
       matrix:
         ios: ["18", "26"]
+        vuelta: [1, 2]
     # Los Mac con procesador de Apple de GitHub tienen colas largas; el de Intel arranca enseguida.
     runs-on: macos-15-intel
     timeout-minutes: 45
@@ -140,7 +141,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: safari-ios${{ matrix.ios }}
+          name: safari-ios${{ matrix.ios }}-${{ matrix.vuelta }}
           path: capturas
           retention-days: 7
       - name: Resultado

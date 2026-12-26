@@ -19,7 +19,17 @@ final class SafariExtensionTests: XCTestCase {
         let before = loadTestPage(step: "antes")
         XCTAssertTrue(before.contains("control:ok"), "la página de prueba no tiene red: \(before)")
         let fixed = fixEverythingFromPopup()
-        let after = loadTestPage(step: "despues")
+        // Safari prepara las listas por su cuenta y puede tardar en aplicarlas: se recarga hasta
+        // que corta el rastreador y se anota cuánto ha tardado desde que Velar dijo «3 de 3».
+        let start = Date()
+        var after = loadTestPage(step: "despues")
+        var loads = 1
+        while fixed && !after.contains("tracker:blocked") && Date().timeIntervalSince(start) < 180 {
+            sleep(5)
+            loads += 1
+            after = loadTestPage(step: "despues-\(loads)")
+        }
+        print("VELAR cargas: \(loads), segundos: \(Int(Date().timeIntervalSince(start))), resultado: \(after)")
         if fixed {
             XCTAssertTrue(after.contains("tracker:blocked"), "el rastreador no se bloqueó: \(after)")
             XCTAssertTrue(after.contains("control:ok"), "se bloqueó una petición normal: \(after)")
