@@ -551,6 +551,8 @@ function reviewView(shown, summary, anyUndo) {
     return [
       scoreCard(summary, anyUndo, recommended),
       notice ? el('p', { class: `banner ${noticeKind}`, role: 'alert', text: notice }) : null,
+      // Safari da las listas por activas antes de aplicarlas de verdad: hay que decirlo.
+      !canSeeSite() && done.length > 0 ? el('p', { class: 'section-intro', dataset: { block: 'safari-delay' }, text: t('safariDelay') }) : null,
       state.drift.length > 0 ? el('p', { class: 'banner', dataset: { block: 'drift' }, text: t('driftBanner') }) : null,
       siteCard(),
       section(t('sectionPending'), pending),

@@ -41,6 +41,7 @@ export default {
     openFull: 'See everything and settings',
     welcomeTitle: 'Your browser says more about you than you think',
     welcomeText: 'Velar checks what your browser gives away, explains each point in plain language and fixes it in one click. It changes nothing until you ask, and everything can be undone.',
+    safariDelay: 'Safari can take a minute or two to apply changes. After that, reload any open pages.',
     exceptionsTitle: 'Paused sites',
     exceptionsIntro: 'Velar blocks nothing on these sites. They are stored only in this browser.',
     exceptionsEmpty: 'No sites are paused.',

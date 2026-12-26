@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.4.2 (26 de diciembre de 2026)
+
+- En Safari, Velar avisa de que el navegador puede tardar uno o dos minutos en aplicar los cambios y de que después hay que recargar las páginas abiertas. En el simulador de iOS 18 se vio que Safari da las listas por activas antes de empezar a bloquear.
+- La prueba de Safari recarga hasta tres minutos, anota cuánto ha tardado el bloqueo y se ejecuta dos veces por versión de iOS.
+- Corregidas en catalán, rumano, turco, ucraniano, ruso e hindi las rutas de los ajustes del iPhone que no coincidían con los nombres reales de iOS.
+- App de iPhone: las explicaciones largas ya no se recortan en la lista de ajustes.
+
 ## 0.4.1 (26 de diciembre de 2026)
 
 - App de iPhone en 21 idiomas, con los nombres de los ajustes recogidos del propio iOS en cada uno. El árabe se ve de derecha a izquierda. En euskera y gallego no hay, porque iOS no tiene esos idiomas.

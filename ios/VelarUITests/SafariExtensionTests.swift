@@ -105,6 +105,11 @@ final class SafariExtensionTests: XCTestCase {
             return ""
         }
         field.tap()
+        // En simuladores lentos el teclado llega tarde y el primer toque se pierde.
+        if !safari.keyboards.firstMatch.waitForExistence(timeout: 10) {
+            press(field)
+            _ = safari.keyboards.firstMatch.waitForExistence(timeout: 10)
+        }
         safari.typeText("\(testPage)?t=\(Int(Date().timeIntervalSince1970))\n")
         let result = safari.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'resultado '")).firstMatch
         _ = result.waitForExistence(timeout: 25)
@@ -175,6 +180,9 @@ final class SafariExtensionTests: XCTestCase {
         record(safari, "safari-arreglado")
         print("VELAR toques: \(taps), protegido: \(score.exists)")
         XCTAssertTrue(score.exists, "Velar no llegó a 3 de 3 tras \(taps) toques")
+        let delayNotice = safari.staticTexts.matching(NSPredicate(
+            format: "label BEGINSWITH 'Safari can take' OR label BEGINSWITH 'Safari puede tardar'")).firstMatch
+        XCTAssertTrue(delayNotice.waitForExistence(timeout: 10), "falta el aviso de que Safari tarda en aplicar los cambios")
         for label in ["Done", "Close"] {
             let button = safari.buttons[label]
             if button.exists { press(button); break }

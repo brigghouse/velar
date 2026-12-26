@@ -41,6 +41,7 @@ export default {
     openFull: '查看全部内容和设置',
     welcomeTitle: '您的浏览器透露的信息比您想象的多',
     welcomeText: 'Velar 会检查您的浏览器泄露了哪些信息，用通俗的语言解释每一项，并可一键修复。在您要求之前它不会做任何更改，所有操作都可以撤销。',
+    safariDelay: 'Safari 可能需要一两分钟才能应用更改。之后请重新加载已打开的网页。',
     exceptionsTitle: '已暂停的网站',
     exceptionsIntro: 'Velar 在这些网站上不拦截任何内容。这些网站只保存在此浏览器中。',
     exceptionsEmpty: '没有已暂停的网站。',

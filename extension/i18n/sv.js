@@ -41,6 +41,7 @@ export default {
     openFull: 'Se allt och inställningar',
     welcomeTitle: 'Din webbläsare säger mer om dig än du tror',
     welcomeText: 'Velar kollar vad din webbläsare avslöjar, förklarar varje punkt på vanlig svenska och åtgärdar den med ett klick. Det ändrar ingenting förrän du ber om det, och allt kan ångras.',
+    safariDelay: 'Det kan ta en eller två minuter för Safari att tillämpa ändringar. Läs sedan in öppna sidor igen.',
     exceptionsTitle: 'Pausade webbplatser',
     exceptionsIntro: 'Velar blockerar ingenting på de här webbplatserna. De sparas bara i den här webbläsaren.',
     exceptionsEmpty: 'Inga webbplatser är pausade.',

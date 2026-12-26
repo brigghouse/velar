@@ -41,6 +41,7 @@ export default {
     openFull: 'Ver todo y ajustes',
     welcomeTitle: 'Tu navegador cuenta más de lo que crees',
     welcomeText: 'Velar revisa lo que tu navegador deja ver, te explica cada punto sin tecnicismos y lo arregla con un clic. No cambia nada hasta que tú lo pidas, y todo se puede deshacer.',
+    safariDelay: 'Safari puede tardar uno o dos minutos en aplicar los cambios. Después, recarga las páginas abiertas.',
     exceptionsTitle: 'Sitios en pausa',
     exceptionsIntro: 'En estos sitios Velar no bloquea nada. Se guardan solo en este navegador.',
     exceptionsEmpty: 'No hay ningún sitio en pausa.',

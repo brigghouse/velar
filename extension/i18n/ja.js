@@ -41,6 +41,7 @@ export default {
     openFull: 'すべての項目と設定を見る',
     welcomeTitle: 'ブラウザは、思っている以上にあなたのことを伝えています',
     welcomeText: 'Velar はブラウザが外に漏らしている情報を調べ、各項目をわかりやすく説明し、ワンクリックで修正します。指示があるまで何も変更せず、すべて元に戻せます。',
+    safariDelay: 'Safari が変更を適用するまで 1〜2 分かかることがあります。その後、開いているページを再読み込みしてください。',
     exceptionsTitle: '一時停止中のサイト',
     exceptionsIntro: 'これらのサイトでは Velar は何もブロックしません。一覧はこのブラウザにのみ保存されます。',
     exceptionsEmpty: '一時停止中のサイトはありません。',

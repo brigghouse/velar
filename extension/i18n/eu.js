@@ -41,6 +41,7 @@ export default {
     openFull: 'Ikusi dena eta ezarpenak',
     welcomeTitle: 'Zure nabigatzaileak uste duzuna baino gehiago kontatzen du',
     welcomeText: 'Velarrek zure nabigatzaileak agerian uzten duena aztertzen du, puntu bakoitza hitz arruntez azaltzen dizu eta klik batez konpontzen du. Ez du ezer aldatzen zuk eskatu arte, eta dena desegin daiteke.',
+    safariDelay: 'Safarik minutu bat edo bi behar izan ditzake aldaketak aplikatzeko. Gero, kargatu berriro irekitako orriak.',
     exceptionsTitle: 'Pausatutako guneak',
     exceptionsIntro: 'Gune hauetan Velarrek ez du ezer blokeatzen. Nabigatzaile honetan bakarrik gordetzen dira.',
     exceptionsEmpty: 'Ez dago gune pausaturik.',

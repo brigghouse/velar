@@ -47,6 +47,8 @@ struct CheckRow<Detail: View>: View {
                     .background(isDone ? Color.clear : Color("Marker"))
                 detail()
             }
+            // Sin esto, SwiftUI recorta a veces la última línea en los idiomas de frases largas.
+            .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 4)
     }
