@@ -45,7 +45,6 @@ struct CheckRow<Detail: View>: View {
                     .strikethrough(isDone)
                     .padding(.horizontal, isDone ? 0 : 4)
                     .background(isDone ? Color.clear : Color("Marker"))
-                // Cada texto lleva su propio fixedSize: si no, la lista recorta a veces la última línea.
                 detail()
             }
         }
@@ -68,5 +67,16 @@ struct ProgressHeader: View {
                 .font(.subheadline.weight(.semibold))
         }
         .padding(.vertical, 6)
+    }
+}
+
+extension Text {
+    /// Ocupa todo el ancho y todas las líneas que necesite. Si el texto se ajusta a su propio
+    /// ancho, la lista puede medirlo con menos líneas de las que luego usa y recortarlo.
+    func wrapping() -> some View {
+        lineLimit(nil)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

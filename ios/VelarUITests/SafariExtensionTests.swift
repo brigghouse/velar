@@ -91,26 +91,13 @@ final class SafariExtensionTests: XCTestCase {
     private func loadTestPage(step: String) -> String {
         safari.launch()
         dismissSafariIntro()
-        let candidates: [XCUIElement] = [
-            safari.textFields["TabBarItemTitle"],
-            safari.buttons["TabBarItemTitle"],
-            safari.textFields["Address"],
-            safari.textFields["URL"],
-            safari.otherElements["TabBarItemTitle"],
-            safari.textFields.firstMatch,
-        ]
-        guard let field = candidates.first(where: { $0.waitForExistence(timeout: 3) }) else {
-            record(safari, "safari-\(step)-sin-barra")
-            XCTFail("no encuentro la barra de direcciones")
+        // La dirección se abre desde el sistema: teclearla perdía letras en simuladores lentos.
+        guard let url = URL(string: "\(testPage)?t=\(Int(Date().timeIntervalSince1970))") else {
+            XCTFail("dirección de prueba no válida")
             return ""
         }
-        field.tap()
-        // En simuladores lentos el teclado llega tarde y el primer toque se pierde.
-        if !safari.keyboards.firstMatch.waitForExistence(timeout: 10) {
-            press(field)
-            _ = safari.keyboards.firstMatch.waitForExistence(timeout: 10)
-        }
-        safari.typeText("\(testPage)?t=\(Int(Date().timeIntervalSince1970))\n")
+        XCUIDevice.shared.system.open(url)
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 30), "Safari no se abre con la página de prueba")
         let result = safari.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'resultado '")).firstMatch
         _ = result.waitForExistence(timeout: 25)
         record(safari, "safari-\(step)")
