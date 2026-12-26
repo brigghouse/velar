@@ -6,12 +6,29 @@
 <p id="resultado">esperando</p>
 <script>
   // Página de la prueba automática de Safari: pide un rastreador conocido y una web normal.
+  // Con «esperar» se recarga sola cada 5 segundos hasta que el rastreador se corta o se agota
+  // ese tiempo, y enseña cuánto tardó. Mide a Safari, no a lo que tarda la automatización.
+  const params = new URLSearchParams(location.search);
+  const wait = Number(params.get('esperar') ?? 0);
+  const start = Number(params.get('inicio') ?? Date.now());
+  const loads = Number(params.get('cargas') ?? 1);
   const probe = (url) => fetch(url, { mode: 'no-cors', cache: 'no-store' }).then(() => 'ok', () => 'blocked');
   Promise.all([
     probe('https://www.google-analytics.com/analytics.js'),
     probe('https://example.com/'),
   ]).then(([tracker, control]) => {
-    document.getElementById('resultado').textContent = `resultado tracker:${tracker} control:${control}`;
+    const seconds = Math.round((Date.now() - start) / 1000);
+    const summary = `tracker:${tracker} control:${control} cargas:${loads} segundos:${seconds}`;
+    if (tracker !== 'blocked' && seconds < wait) {
+      document.getElementById('resultado').textContent = `midiendo ${summary}`;
+      setTimeout(() => {
+        params.set('inicio', start);
+        params.set('cargas', loads + 1);
+        location.replace(`${location.pathname}?${params}`);
+      }, 5000);
+      return;
+    }
+    document.getElementById('resultado').textContent = `resultado ${summary}`;
   });
 </script>
 </html>

@@ -74,7 +74,10 @@ extension Text {
     /// Ocupa todo el ancho y todas las líneas que necesite. Si el texto se ajusta a su propio
     /// ancho, la lista puede medirlo con menos líneas de las que luego usa y recortarlo.
     func wrapping() -> some View {
-        lineLimit(nil)
+        // Sin separación por sílabas: en alemán la lista medía el texto partiendo palabras y
+        // luego lo dibujaba sin partirlas, con una línea de menos.
+        typesettingLanguage(Locale.Language(identifier: "en"), isEnabled: Texts.code == "de")
+            .lineLimit(nil)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)

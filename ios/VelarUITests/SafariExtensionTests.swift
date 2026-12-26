@@ -19,22 +19,19 @@ final class SafariExtensionTests: XCTestCase {
         let before = loadTestPage(step: "antes")
         XCTAssertTrue(before.contains("control:ok"), "la página de prueba no tiene red: \(before)")
         let fixed = fixEverythingFromPopup()
-        // Safari prepara las listas por su cuenta y puede tardar en aplicarlas: se recarga hasta
-        // que corta el rastreador y se anota cuánto ha tardado desde que Velar dijo «3 de 3».
-        let start = Date()
-        var after = loadTestPage(step: "despues")
-        var loads = 1
-        while fixed && !after.contains("tracker:blocked") && Date().timeIntervalSince(start) < 180 {
-            sleep(5)
-            loads += 1
-            after = loadTestPage(step: "despues-\(loads)")
-        }
-        print("VELAR cargas: \(loads), segundos: \(Int(Date().timeIntervalSince(start))), resultado: \(after)")
-        if fixed {
-            XCTAssertTrue(after.contains("tracker:blocked"), "el rastreador no se bloqueó: \(after)")
-            XCTAssertTrue(after.contains("control:ok"), "se bloqueó una petición normal: \(after)")
-        } else {
+        guard fixed else {
             XCTFail("no se pudo abrir la ventana de la extensión en Safari")
+            return
+        }
+        // Dos medidas distintas: Safari ya abierto tras arreglar, y Safari recién arrancado.
+        let after = loadTestPage(step: "despues", relaunch: false, wait: 300)
+        print("VELAR tras arreglar: \(after)")
+        XCTAssertTrue(after.contains("tracker:blocked"), "el rastreador no se bloqueó: \(after)")
+        XCTAssertTrue(after.contains("control:ok"), "se bloqueó una petición normal: \(after)")
+        for round in 1...2 {
+            let cold = loadTestPage(step: "arranque-\(round)", wait: 300)
+            print("VELAR Safari recién abierto, \(round): \(cold)")
+            XCTAssertTrue(cold.contains("tracker:blocked"), "sin bloqueo tras reabrir Safari: \(cold)")
         }
     }
 
@@ -88,18 +85,18 @@ final class SafariExtensionTests: XCTestCase {
 
     // MARK: Safari
 
-    private func loadTestPage(step: String) -> String {
-        safari.launch()
+    private func loadTestPage(step: String, relaunch: Bool = true, wait: Int = 0) -> String {
+        if relaunch { safari.launch() } else { safari.activate() }
         dismissSafariIntro()
         // La dirección se abre desde el sistema: teclearla perdía letras en simuladores lentos.
-        guard let url = URL(string: "\(testPage)?t=\(Int(Date().timeIntervalSince1970))") else {
+        guard let url = URL(string: "\(testPage)?t=\(Int(Date().timeIntervalSince1970))&esperar=\(wait)") else {
             XCTFail("dirección de prueba no válida")
             return ""
         }
         XCUIDevice.shared.system.open(url)
         XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 30), "Safari no se abre con la página de prueba")
         let result = safari.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'resultado '")).firstMatch
-        _ = result.waitForExistence(timeout: 25)
+        _ = result.waitForExistence(timeout: TimeInterval(wait + 40))
         record(safari, "safari-\(step)")
         return result.exists ? result.label : ""
     }

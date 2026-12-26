@@ -30,6 +30,16 @@ final class AppLanguagesTests: XCTestCase {
                 shot.name = "app-\(code)-\(index + 1).png"
                 shot.lifetime = .keepAlways
                 add(shot)
+                // En alemán, con las palabras más largas, se mira la lista entera.
+                guard code == "de" && index > 0 else { continue }
+                for part in 1...5 {
+                    app.swipeUp()
+                    sleep(1)
+                    let more = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                    more.name = "app-de-\(index + 1)-lista-\(part).png"
+                    more.lifetime = .keepAlways
+                    add(more)
+                }
             }
             app.terminate()
         }
