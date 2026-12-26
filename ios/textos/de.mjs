@@ -18,9 +18,10 @@ export default {
   },
   enableSteps: [
     "Öffne diese App einmal und gehe dann zu Einstellungen, Apps, Safari.",
-    "Tippe auf Erweiterungen und schalte Velar ein.",
+    "Tippe auf Erweiterungen und schalte beide Einträge ein: „Velar“ und „Velar: Datenschutz-Check“.",
     "Tippe in Safari auf die Taste in der Adressleiste und öffne Velar.",
     "Tippe auf „Alles Empfohlene beheben“. Safari wendet die Blockierung selbst an.",
+    "Schließe Safari vollständig und öffne es einmal neu, damit die Blockierung ab dem Start greift.",
   ],
   safariFeatures: [
     "Blockiert Tracker, Werbeserver und Websites mit Schadsoftware oder Phishing.",

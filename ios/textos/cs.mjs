@@ -18,9 +18,10 @@ export default {
   },
   enableSteps: [
     "Jednou otevřete tuto aplikaci a pak přejděte do Nastavení, Aplikace, Safari.",
-    "Klepněte na Rozšíření a zapněte Velar.",
+    "Klepněte na Rozšíření a zapněte obě položky: „Velar“ a „Velar: kontrola soukromí“.",
     "V Safari klepněte na tlačítko v řádku adresy a otevřete Velar.",
     "Klepněte na „Opravit vše doporučené“. Safari pak blokování uplatní samo.",
+    "Safari úplně zavřete a jednou znovu otevřete, aby blokování fungovalo hned od spuštění.",
   ],
   safariFeatures: [
     "Blokuje sledovací prvky, reklamní servery a weby s malwarem nebo phishingem.",

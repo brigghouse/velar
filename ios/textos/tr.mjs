@@ -18,9 +18,10 @@ export default {
   },
   enableSteps: [
     "Bu uygulamayı bir kez açın, ardından Ayarlar, Uygulamalar, Safari bölümüne gidin.",
-    "Genişletmeler’e dokunun ve Velar’ı açın.",
+    "Genişletmeler’e dokunun ve iki öğeyi de açın: “Velar” ve “Velar: gizlilik kontrolü”.",
     "Safari’de adres çubuğundaki düğmeye dokunun ve Velar’ı açın.",
     "“Önerilenlerin hepsini düzelt” düğmesine dokunun. Safari engellemeyi kendisi uygular.",
+    "Engellemenin açılıştan itibaren çalışması için Safari’yi tamamen kapatıp bir kez yeniden açın.",
   ],
   safariFeatures: [
     "İzleyicileri, reklam sunucularını ve zararlı yazılım veya oltalama sitelerini engeller.",

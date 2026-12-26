@@ -18,9 +18,10 @@ export default {
   },
   enableSteps: [
     "Buka app ini sekali, lalu buka Pengaturan, App, Safari.",
-    "Ketuk Ekstensi dan aktifkan Velar.",
+    "Ketuk Ekstensi dan aktifkan kedua item: “Velar” dan “Velar: pemeriksaan privasi”.",
     "Di Safari, ketuk tombol di bar alamat dan buka Velar.",
     "Ketuk “Perbaiki semua yang disarankan”. Safari menerapkan pemblokiran dengan sendirinya.",
+    "Tutup Safari sepenuhnya lalu buka lagi sekali, agar pemblokiran bekerja sejak dibuka.",
   ],
   safariFeatures: [
     "Memblokir pelacak, server iklan, serta situs malware atau phishing.",

@@ -18,9 +18,10 @@ export default {
   },
   enableSteps: [
     "Otwórz tę aplikację raz, a potem przejdź do: Ustawienia, Aplikacje, Safari.",
-    "Stuknij Rozszerzenia i włącz Velar.",
+    "Stuknij Rozszerzenia i włącz obie pozycje: „Velar” i „Velar: przegląd prywatności”.",
     "W Safari stuknij przycisk na pasku adresu i otwórz Velar.",
     "Stuknij „Napraw wszystko, co zalecane”. Safari samo zastosuje blokowanie.",
+    "Zamknij całkowicie Safari i otwórz je ponownie jeden raz, aby blokowanie działało od uruchomienia.",
   ],
   safariFeatures: [
     "Blokuje elementy śledzące, serwery reklam oraz strony ze złośliwym oprogramowaniem lub phishingiem.",

@@ -417,6 +417,7 @@ function exceptionsCard() {
     heading(t('exceptionsTitle')),
     el('div', { class: 'prose' },
       el('p', { text: t('exceptionsIntro') }),
+      canSeeSite() ? null : el('p', { class: 'section-intro', dataset: { block: 'safari-pause' }, text: t('safariPause') }),
       state.exceptions.length === 0
         ? el('p', { class: 'section-intro', text: t('exceptionsEmpty') })
         : el('ul', { class: 'list' }, state.exceptions.map((host) => el('li', {},

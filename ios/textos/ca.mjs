@@ -18,9 +18,10 @@ export default {
   },
   enableSteps: [
     "Obre aquesta app una vegada i després ves a Configuració, Apps, Safari.",
-    "Toca Extensions i activa Velar.",
+    "Toca Extensions i activa els dos elements: «Velar» i «Velar: revisor de privadesa».",
     "Al Safari, toca el botó de la barra d’adreces i obre Velar.",
     "Toca «Arreglar tot el recomanat». El Safari aplica el bloqueig pel seu compte.",
+    "Tanca el Safari del tot i torna’l a obrir una vegada, perquè el bloqueig comenci des de l’arrencada.",
   ],
   safariFeatures: [
     "Bloqueja rastrejadors, servidors d’anuncis i webs amb programari maliciós o suplantació.",

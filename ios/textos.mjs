@@ -68,9 +68,10 @@ const es = {
   },
   enableSteps: [
     'Abre esta app una vez y luego ve a Ajustes, Apps, Safari.',
-    'Toca Extensiones y activa Velar.',
+    'Toca Extensiones y activa los dos elementos: «Velar» y «Velar: revisor de privacidad».',
     'En Safari, toca el botón de la barra de direcciones y abre Velar.',
     'Pulsa «Arreglar todo lo recomendado». Safari aplicará el bloqueo por su cuenta.',
+    'Cierra Safari del todo y vuelve a abrirlo una vez, para que empiece el bloqueo desde el arranque.',
   ],
   safariFeatures: [
     'Bloquea rastreadores, servidores de anuncios y webs con malware o suplantación.',
@@ -128,9 +129,10 @@ const en = {
   },
   enableSteps: [
     'Open this app once, then go to Settings, Apps, Safari.',
-    'Tap Extensions and turn Velar on.',
+    'Tap Extensions and turn on both entries: “Velar” and “Velar: privacy checkup”.',
     'In Safari, tap the address bar button and open Velar.',
     'Tap “Fix everything recommended”. Safari applies the blocking by itself.',
+    'Close Safari completely and open it again once, so blocking starts from launch.',
   ],
   safariFeatures: [
     'Blocks trackers, ad servers and malware or phishing sites.',
@@ -188,9 +190,10 @@ const fr = {
   },
   enableSteps: [
     'Ouvrez cette app une fois, puis allez dans Réglages, Apps, Safari.',
-    'Touchez Extensions et activez Velar.',
+    'Touchez Extensions et activez les deux éléments : « Velar » et « Velar : bilan de confidentialité ».',
     'Dans Safari, touchez le bouton de la barre d’adresse et ouvrez Velar.',
     'Touchez « Corriger tout ce qui est recommandé ». Safari applique le blocage tout seul.',
+    'Fermez complètement Safari puis rouvrez-le une fois, pour que le blocage agisse dès le lancement.',
   ],
   safariFeatures: [
     'Bloque les traqueurs, les serveurs de publicité et les sites de logiciels malveillants ou d’hameçonnage.',
@@ -248,9 +251,10 @@ const it = {
   },
   enableSteps: [
     'Apri questa app una volta, poi vai in Impostazioni, App, Safari.',
-    'Tocca Estensioni e attiva Velar.',
+    'Tocca Estensioni e attiva entrambe le voci: «Velar» e «Velar: controllo della privacy».',
     'In Safari, tocca il pulsante nella barra degli indirizzi e apri Velar.',
     'Tocca «Sistema tutto ciò che è consigliato». Safari applica il blocco da solo.',
+    'Chiudi del tutto Safari e riaprilo una volta, così il blocco parte fin dall’avvio.',
   ],
   safariFeatures: [
     'Blocca tracker, server pubblicitari e siti con malware o phishing.',
@@ -308,9 +312,10 @@ const pt = {
   },
   enableSteps: [
     'Abra este app uma vez e depois vá em Ajustes, Apps, Safari.',
-    'Toque em Extensões e ative o Velar.',
+    'Toque em Extensões e ative os dois itens: «Velar» e «Velar: revisão de privacidade».',
     'No Safari, toque no botão da barra de endereços e abra o Velar.',
     'Toque em «Corrigir tudo o que é recomendado». O Safari aplica o bloqueio por conta própria.',
+    'Feche o Safari por completo e abra-o de novo uma vez, para que o bloqueio comece desde o arranque.',
   ],
   safariFeatures: [
     'Bloqueia rastreadores, servidores de anúncios e sites com malware ou phishing.',

@@ -18,9 +18,10 @@ export default {
   },
   enableSteps: [
     "Open deze app één keer en ga dan naar Instellingen, Apps, Safari.",
-    "Tik op Extensies en zet Velar aan.",
+    "Tik op Extensies en zet beide onderdelen aan: “Velar” en “Velar: privacycheck”.",
     "Tik in Safari op de knop in de adresbalk en open Velar.",
     "Tik op “Alles wat aanbevolen is oplossen”. Safari past de blokkering zelf toe.",
+    "Sluit Safari helemaal af en open het één keer opnieuw, zodat de blokkering vanaf de start werkt.",
   ],
   safariFeatures: [
     "Blokkeert trackers, advertentieservers en sites met malware of phishing.",

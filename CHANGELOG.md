@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.5.0 (27 de diciembre de 2026)
+
+- App de iPhone: bloqueador de contenido nativo con unos 90.000 dominios de rastreadores, anuncios y webs peligrosas. Cubre los segundos en que Safari, recién abierto, todavía no aplica las reglas de la extensión. En el simulador cortó el rastreador en la primera carga en las 16 aperturas de Safari medidas con iOS 18 y iOS 26.
+- Se activa aparte: en Ajustes hay que encender «Velar» y «Velar: revisor de privacidad». Después conviene cerrar y abrir Safari una vez.
+- No pide permisos nuevos ni comparte datos con la extensión. Por eso, para pausar una web hay que apagar también los bloqueadores de contenido en el menú de Safari. Velar lo explica en su ventana.
+
 ## 0.4.4 (26 de diciembre de 2026)
 
 - Corregido el aviso de Safari de la 0.4.2, que explicaba mal el retraso. Medido con más cuidado: con Safari abierto, el bloqueo empieza al momento. Lo que falla es abrir Safari desde cero: en el simulador pasan entre 6 y 12 segundos sin protección. Es un fallo de Safari. Apple anuncia un arreglo en Safari Technology Preview 258, sin fecha para iOS.

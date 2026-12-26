@@ -18,9 +18,10 @@ export default {
   },
   enableSteps: [
     "Deschide o dată această aplicație, apoi mergi la Configurări, Aplicații, Safari.",
-    "Atinge Extensii și activează Velar.",
+    "Atinge Extensii și activează ambele elemente: „Velar” și „Velar: verificare de confidențialitate”.",
     "În Safari, atinge butonul din bara de adrese și deschide Velar.",
     "Atinge „Repară tot ce este recomandat”. Safari aplică singur blocarea.",
+    "Închide complet Safari și redeschide-l o dată, ca blocarea să înceapă de la pornire.",
   ],
   safariFeatures: [
     "Blochează elementele de urmărire, serverele de reclame și site-urile cu programe malware sau phishing.",

@@ -18,9 +18,10 @@ export default {
   },
   enableSteps: [
     "Öppna den här appen en gång och gå sedan till Inställningar, Appar, Safari.",
-    "Tryck på Tillägg och slå på Velar.",
+    "Tryck på Tillägg och slå på båda posterna: ”Velar” och ”Velar: integritetskontroll”.",
     "I Safari, tryck på knappen i adressfältet och öppna Velar.",
     "Tryck på ”Åtgärda allt som rekommenderas”. Safari utför blockeringen på egen hand.",
+    "Stäng Safari helt och öppna det igen en gång, så att blockeringen gäller från start.",
   ],
   safariFeatures: [
     "Blockerar spårare, annonsservrar och webbplatser med skadlig kod eller nätfiske.",

@@ -18,9 +18,10 @@ export default {
   },
   enableSteps: [
     "打开一次本 App，然后前往设置、App、Safari浏览器。",
-    "轻点扩展，开启 Velar。",
+    "轻点扩展，开启这两项：“Velar”和“Velar：隐私体检”。",
     "在 Safari 中，轻点地址栏按钮并打开 Velar。",
     "轻点“修复所有推荐项”。Safari 会自行应用拦截。",
+    "完全关闭 Safari，再重新打开一次，让拦截从启动时就生效。",
   ],
   safariFeatures: [
     "拦截跟踪器、广告服务器以及恶意软件或网络钓鱼网站。",

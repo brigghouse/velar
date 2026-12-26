@@ -54,7 +54,7 @@ El análisis completo, con los permisos reales de cada competidor, está en [doc
 Velar reduce mucho el rastreo comercial. No promete anonimato, y lo dice dentro de la propia extensión:
 
 - No oculta tu dirección IP. Para eso hace falta una VPN de confianza o Tor.
-- En iPhone, al abrir Safari desde cero hay unos segundos sin bloqueo (entre 6 y 12 en nuestras pruebas con simulador). Es un fallo de Safari; recarga la primera página.
+- En iPhone, al abrir Safari desde cero, la extensión tarda unos segundos en empezar (entre 5 y 12 en el simulador). Es un fallo de Safari. Para cubrirlos, activa también el bloqueador nativo, «Velar», en Ajustes, Apps, Safari, Extensiones.
 - No te protege de una vigilancia dirigida ni de un gobierno. Para eso está Tor Browser.
 - No evita la huella digital del navegador. Para eso sirven Brave, Mullvad Browser o Tor Browser.
 - No bloquea el seguimiento que hace la propia web que visitas.
