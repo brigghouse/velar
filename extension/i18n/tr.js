@@ -41,7 +41,7 @@ export default {
     openFull: 'Tümünü ve ayarları gör',
     welcomeTitle: 'Tarayıcınız hakkınızda sandığınızdan fazlasını söylüyor',
     welcomeText: 'Velar tarayıcınızın neleri açığa vurduğunu kontrol eder, her maddeyi sade bir dille açıklar ve tek tıkla düzeltir. Siz istemeden hiçbir şeyi değiştirmez ve her şey geri alınabilir.',
-    safariDelay: 'Safari’nin değişiklikleri uygulaması bir iki dakika sürebilir. Ardından açık sayfaları yeniden yükleyin.',
+    safariDelay: 'Safari’deki bir hata nedeniyle, Safari’yi sıfırdan açtığınızda koruma birkaç saniye sonra başlar. Açtığınız ilk sayfayı yeniden yükleyin.',
     exceptionsTitle: 'Duraklatılan siteler',
     exceptionsIntro: 'Velar bu sitelerde hiçbir şeyi engellemez. Liste yalnızca bu tarayıcıda saklanır.',
     exceptionsEmpty: 'Duraklatılan site yok.',

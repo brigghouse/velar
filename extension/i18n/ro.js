@@ -41,7 +41,7 @@ export default {
     openFull: 'Vezi tot și setările',
     welcomeTitle: 'Browserul tău spune despre tine mai mult decât crezi',
     welcomeText: 'Velar verifică ce dezvăluie browserul tău, explică fiecare punct pe înțelesul tuturor și îl repară cu un clic. Nu schimbă nimic până nu ceri, iar totul poate fi anulat.',
-    safariDelay: 'Safari poate avea nevoie de un minut sau două pentru a aplica modificările. Apoi reîncarcă paginile deschise.',
+    safariDelay: 'Din cauza unei erori din Safari, protecția pornește abia la câteva secunde după deschiderea browserului. Reîncarcă prima pagină deschisă.',
     exceptionsTitle: 'Site-uri suspendate',
     exceptionsIntro: 'Pe aceste site-uri Velar nu blochează nimic. Ele sunt salvate doar în acest browser.',
     exceptionsEmpty: 'Niciun site nu este suspendat.',

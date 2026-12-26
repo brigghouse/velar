@@ -41,7 +41,7 @@ export default {
     openFull: 'Vedi tutto e impostazioni',
     welcomeTitle: 'Il tuo browser racconta più di quanto credi',
     welcomeText: 'Velar controlla che cosa lascia vedere il tuo browser, spiega ogni punto con parole semplici e lo sistema con un clic. Non cambia nulla finché non lo chiedi, e tutto si può annullare.',
-    safariDelay: 'Safari può impiegare uno o due minuti per applicare le modifiche. Poi ricarica le pagine aperte.',
+    safariDelay: 'Per un errore di Safari, quando lo apri da zero la protezione impiega alcuni secondi ad attivarsi. Ricarica la prima pagina che apri.',
     exceptionsTitle: 'Siti in pausa',
     exceptionsIntro: 'Su questi siti Velar non blocca nulla. Sono salvati solo in questo browser.',
     exceptionsEmpty: 'Nessun sito in pausa.',

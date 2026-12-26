@@ -41,7 +41,7 @@ export default {
     openFull: 'Ver todo e axustes',
     welcomeTitle: 'O teu navegador conta máis do que pensas',
     welcomeText: 'Velar revisa o que o teu navegador deixa ver, explícache cada punto sen tecnicismos e arránxao cun clic. Non cambia nada ata que ti o pidas, e todo se pode desfacer.',
-    safariDelay: 'Safari pode tardar un ou dous minutos en aplicar os cambios. Despois, recarga as páxinas abertas.',
+    safariDelay: 'Por un fallo de Safari, ao abrilo desde cero a protección tarda uns segundos en comezar. Recarga a primeira páxina que abras.',
     exceptionsTitle: 'Sitios en pausa',
     exceptionsIntro: 'Nestes sitios Velar non bloquea nada. Gárdanse só neste navegador.',
     exceptionsEmpty: 'Non hai ningún sitio en pausa.',

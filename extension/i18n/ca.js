@@ -41,7 +41,7 @@ export default {
     openFull: 'Veure-ho tot i la configuració',
     welcomeTitle: 'El teu navegador explica més coses de les que et penses',
     welcomeText: 'Velar revisa què deixa veure el navegador, t’explica cada punt sense tecnicismes i ho arregla amb un clic. No canvia res fins que tu ho demanis, i tot es pot desfer.',
-    safariDelay: 'Safari pot trigar un minut o dos a aplicar els canvis. Després, torna a carregar les pàgines obertes.',
+    safariDelay: 'Per una fallada de Safari, en obrir-lo de zero la protecció triga uns segons a començar. Torna a carregar la primera pàgina que obris.',
     exceptionsTitle: 'Llocs en pausa',
     exceptionsIntro: 'En aquests llocs Velar no bloqueja res. Només es desen en aquest navegador.',
     exceptionsEmpty: 'No hi ha cap lloc en pausa.',

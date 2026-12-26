@@ -41,7 +41,7 @@ export default {
     openFull: 'Zobrazit vše a nastavení',
     welcomeTitle: 'Váš prohlížeč o vás prozrazuje víc, než si myslíte',
     welcomeText: 'Velar zkontroluje, co váš prohlížeč prozrazuje, vysvětlí každý bod srozumitelně a jedním kliknutím ho opraví. Nic nezmění, dokud o to nepožádáte, a všechno lze vrátit zpět.',
-    safariDelay: 'Safari může použití změn trvat minutu nebo dvě. Potom znovu načtěte otevřené stránky.',
+    safariDelay: 'Kvůli chybě v Safari začne ochrana po spuštění prohlížeče fungovat až za několik sekund. První otevřenou stránku načtěte znovu.',
     exceptionsTitle: 'Pozastavené weby',
     exceptionsIntro: 'Na těchto webech Velar nic neblokuje. Jsou uložené jen v tomto prohlížeči.',
     exceptionsEmpty: 'Žádné weby nejsou pozastavené.',

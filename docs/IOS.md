@@ -62,12 +62,21 @@ La prueba está en `ios/VelarUITests`. Apple cambia las pantallas de Ajustes y d
 
 La 0.3.3 activa las listas en una sola petición y avisa si no quedan activas, así que si el fallo se repite se sabrá cuál de las dos causas era. Una pasada buena no demuestra que no vuelva a ocurrir.
 
-### 26 de diciembre: Safari aplica las listas con retraso
+### 26 de diciembre: los primeros segundos de Safari sin protección
 
-- La 0.4.0 pasó en iOS 26 y falló en iOS 18: Velar decía «3 de 3», pero la página cargada unos 50 segundos después todavía llegaba al rastreador.
-- Se repitió midiendo el tiempo. En iOS 18, una vuelta bloqueó en la primera carga y otra dejó pasar la primera y cortó la segunda. Es decir, Safari da las listas por activas antes de aplicarlas.
-- Desde la 0.4.2 la ventana de Safari avisa de que puede tardar uno o dos minutos y pide recargar las páginas abiertas. No se ha medido en un iPhone real.
-- Con la 0.4.2: iOS 18 pasa dos veces de dos e iOS 26 una de dos. La otra se paró después de «3 de 3» y antes de cargar la página, porque un botón se cerró solo antes del toque de la prueba. No llegó a comprobar el bloqueo.
+La 0.4.0 falló en iOS 18: Velar decía «3 de 3» y el rastreador pasaba. La primera explicación (que Safari tarda uno o dos minutos en aplicar los cambios) era incorrecta: la prueba reiniciaba Safari antes de cada carga. Medido desde la propia página, que se recarga cada 5 segundos:
+
+| Simulador | Tras «Arreglar todo», Safari abierto | Safari recién abierto (dos veces) |
+| --- | --- | --- |
+| iOS 18, vuelta 1 | 0 s | 6 s y 6 s |
+| iOS 18, vuelta 2 | 0 s | 11 s y 6 s |
+| iOS 26, vuelta 1 | 0 s | 12 s y 11 s |
+
+- En una versión anterior de la prueba, que abría Safari de cero en cada carga, una vuelta de iOS 18 no bloqueó en ninguna de las cinco cargas.
+- Es un fallo conocido de Safari: [otros desarrolladores lo describieron en iOS 18](https://developer.apple.com/forums/thread/767080) y Safari Technology Preview 258 [anuncia un arreglo](https://ppc.land/apples-safari-preview-drops-the-unload-event-that-analytics-scripts-used/). No hay fecha para iOS.
+- Los tiempos son de simuladores lentos. Falta medirlo en un iPhone real.
+- Velar lo avisa en su ventana y pide recargar la primera página.
+- Salida prevista: un bloqueador de contenido nativo dentro de la app, que no usa este mecanismo. Hay que comprobar que cubre esos segundos.
 
 ### Lo que la prueba ha enseñado
 

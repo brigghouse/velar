@@ -45,12 +45,12 @@ Cada ciclo tiene tres partes: planificar, construir con pruebas y comprobar en u
 
 | Prioridad | Qué | Por qué | Cómo se comprueba |
 | --- | --- | --- | --- |
-| 1 | Repetir la prueba de Safari en un iPhone real | En el simulador pasa en iOS 18 y 26, aunque en iOS 26 hubo un fallo sin explicar el 25 de diciembre | Capturas en un iPhone 13 |
-| 2 | Primera subida a TestFlight | El flujo está listo; faltan la ficha de la app y los secretos de Apple | Compilación instalada en un iPhone |
+| 1 | Bloqueador de contenido nativo en la app de iPhone | Al abrir Safari desde cero, las reglas de la extensión tardan unos segundos en aplicarse | La página de prueba bloquea en la primera carga con Safari recién abierto |
+| 2 | Repetir la prueba de Safari en un iPhone real | Los tiempos medidos son de simuladores | Medidas y capturas en un iPhone 13 |
+| 3 | Primera subida a TestFlight | El flujo está listo; faltan la ficha de la app y los secretos de Apple | Compilación instalada en un iPhone |
 
 ## Ideas en estudio
 
-- Bloqueador de contenido nativo en iOS, que no necesita que Safari cargue la extensión.
 - Alemán y otros idiomas, con revisión de hablantes nativos.
 - Revisión de seguridad externa.
 

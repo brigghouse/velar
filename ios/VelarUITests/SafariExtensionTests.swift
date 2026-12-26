@@ -165,8 +165,8 @@ final class SafariExtensionTests: XCTestCase {
         print("VELAR toques: \(taps), protegido: \(score.exists)")
         XCTAssertTrue(score.exists, "Velar no llegó a 3 de 3 tras \(taps) toques")
         let delayNotice = safari.staticTexts.matching(NSPredicate(
-            format: "label BEGINSWITH 'Safari can take' OR label BEGINSWITH 'Safari puede tardar'")).firstMatch
-        XCTAssertTrue(delayNotice.waitForExistence(timeout: 10), "falta el aviso de que Safari tarda en aplicar los cambios")
+            format: "label BEGINSWITH 'Because of a Safari bug' OR label BEGINSWITH 'Por un fallo de Safari'")).firstMatch
+        XCTAssertTrue(delayNotice.waitForExistence(timeout: 10), "falta el aviso de los primeros segundos sin protección")
         for label in ["Done", "Close"] {
             let button = safari.buttons[label]
             if button.exists && pressIfPresent(button) { break }

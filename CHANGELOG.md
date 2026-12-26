@@ -1,8 +1,13 @@
 # Cambios
 
+## 0.4.4 (26 de diciembre de 2026)
+
+- Corregido el aviso de Safari de la 0.4.2, que explicaba mal el retraso. Medido con más cuidado: con Safari abierto, el bloqueo empieza al momento. Lo que falla es abrir Safari desde cero: en el simulador pasan entre 6 y 12 segundos sin protección. Es un fallo de Safari. Apple anuncia un arreglo en Safari Technology Preview 258, sin fecha para iOS.
+- La prueba mide por separado el bloqueo tras arreglar y con Safari recién abierto.
+- App de iPhone: una explicación larga salía recortada en alemán. Corregido y comprobado en toda la lista de ajustes.
+
 ## 0.4.3 (26 de diciembre de 2026)
 
-- App de iPhone: una explicación larga salía recortada en alemán. Ahora cada texto ocupa todas las líneas que necesita.
 - App de iPhone: el plan decía que las marcas se guardan «en este navegador». Se guardan en el iPhone, y ahora lo dice en los 21 idiomas.
 - La prueba de Safari ya no falla si un botón se cierra solo justo antes del toque.
 

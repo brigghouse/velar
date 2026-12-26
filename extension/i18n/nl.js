@@ -41,7 +41,7 @@ export default {
     openFull: 'Alles bekijken en instellingen',
     welcomeTitle: 'Je browser zegt meer over je dan je denkt',
     welcomeText: 'Velar controleert wat je browser prijsgeeft, legt elk punt in gewone taal uit en lost het op met één klik. Het verandert niets totdat jij erom vraagt, en alles kan ongedaan worden gemaakt.',
-    safariDelay: 'Safari kan een of twee minuten nodig hebben om wijzigingen toe te passen. Laad daarna geopende pagina’s opnieuw.',
+    safariDelay: 'Door een fout in Safari start de bescherming pas enkele seconden nadat je Safari opent. Laad de eerste pagina die je opent opnieuw.',
     exceptionsTitle: 'Gepauzeerde sites',
     exceptionsIntro: 'Velar blokkeert niets op deze sites. Ze worden alleen in deze browser bewaard.',
     exceptionsEmpty: 'Er zijn geen sites gepauzeerd.',

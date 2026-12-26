@@ -41,7 +41,7 @@ export default {
     openFull: 'Zobacz wszystko i ustawienia',
     welcomeTitle: 'Twoja przeglądarka mówi o Tobie więcej, niż myślisz',
     welcomeText: 'Velar sprawdza, co ujawnia Twoja przeglądarka, wyjaśnia każdy punkt prostym językiem i naprawia go jednym kliknięciem. Nic nie zmienia bez Twojej prośby, a wszystko można cofnąć.',
-    safariDelay: 'Safari może potrzebować minuty lub dwóch, aby zastosować zmiany. Potem odśwież otwarte strony.',
+    safariDelay: 'Z powodu błędu w Safari ochrona zaczyna działać dopiero kilka sekund po uruchomieniu przeglądarki. Odśwież pierwszą otwartą stronę.',
     exceptionsTitle: 'Wstrzymane strony',
     exceptionsIntro: 'Na tych stronach Velar niczego nie blokuje. Ich lista jest przechowywana tylko w tej przeglądarce.',
     exceptionsEmpty: 'Nie ma wstrzymanych stron.',

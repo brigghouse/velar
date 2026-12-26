@@ -41,7 +41,7 @@ export default {
     openFull: '전체 항목과 설정 보기',
     welcomeTitle: '브라우저는 생각보다 많은 것을 알려 주고 있어요',
     welcomeText: 'Velar는 브라우저가 밖으로 드러내는 정보를 확인하고, 항목마다 쉬운 말로 설명하고, 클릭 한 번으로 수정해요. 요청하기 전에는 아무것도 바꾸지 않고, 모두 되돌릴 수 있어요.',
-    safariDelay: 'Safari가 변경 사항을 적용하는 데 1~2분이 걸릴 수 있습니다. 그 후 열려 있는 페이지를 새로고침하세요.',
+    safariDelay: 'Safari의 버그 때문에 Safari를 새로 열면 보호가 시작되기까지 몇 초가 걸립니다. 처음 연 페이지를 새로고침하세요.',
     exceptionsTitle: '일시중지한 사이트',
     exceptionsIntro: 'Velar는 이 사이트들에서 아무것도 차단하지 않아요. 목록은 이 브라우저에만 저장돼요.',
     exceptionsEmpty: '일시중지한 사이트가 없어요.',

@@ -41,7 +41,7 @@ export default {
     openFull: 'Lihat semua dan setelan',
     welcomeTitle: 'Browser Anda bercerita tentang Anda lebih banyak dari yang Anda kira',
     welcomeText: 'Velar memeriksa apa yang dibocorkan browser Anda, menjelaskan tiap poin dengan bahasa sederhana, dan memperbaikinya dengan satu klik. Velar tidak mengubah apa pun sampai Anda memintanya, dan semuanya bisa dibatalkan.',
-    safariDelay: 'Safari mungkin perlu satu atau dua menit untuk menerapkan perubahan. Setelah itu, muat ulang halaman yang terbuka.',
+    safariDelay: 'Karena bug di Safari, perlindungan baru aktif beberapa detik setelah Safari dibuka dari awal. Muat ulang halaman pertama yang Anda buka.',
     exceptionsTitle: 'Situs yang dijeda',
     exceptionsIntro: 'Velar tidak memblokir apa pun di situs-situs ini. Daftarnya hanya disimpan di browser ini.',
     exceptionsEmpty: 'Tidak ada situs yang dijeda.',
