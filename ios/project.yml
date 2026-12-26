@@ -25,6 +25,7 @@ targets:
           - Info.plist
     dependencies:
       - target: VelarExtension
+      - target: VelarBlocker
     info:
       path: Velar/Info.plist
       properties:
@@ -93,6 +94,29 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.velar.ios.extension
+        SKIP_INSTALL: YES
+  VelarBlocker:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: VelarBlocker
+        excludes:
+          - Info.plist
+          - "Resources/**"
+      - path: VelarBlocker/Resources/blockerList.json
+        buildPhase: resources
+    info:
+      path: VelarBlocker/Info.plist
+      properties:
+        CFBundleDisplayName: Velar Shield
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.content-blocker
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentBlockerRequestHandler
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.velar.ios.bloqueador
         SKIP_INSTALL: YES
   VelarUITests:
     type: bundle.ui-testing

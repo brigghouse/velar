@@ -35,9 +35,36 @@ final class SafariExtensionTests: XCTestCase {
         }
     }
 
+    /// Solo el bloqueador nativo, con la extensión web apagada: así se sabe qué hace él.
+    func testNativeBlockerFromTheFirstLoad() {
+        openExtensionsInSettings()
+        let row = settings.switches.matching(NSPredicate(format: "label BEGINSWITH 'Velar Shield'")).firstMatch
+        for _ in 0..<4 where !row.waitForExistence(timeout: 15) { settings.swipeUp() }
+        record(settings, "ajustes-bloqueador")
+        guard row.exists else {
+            XCTFail("Velar Shield no sale en Ajustes")
+            return
+        }
+        if (row.value as? String) != "1" {
+            row.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        }
+        sleep(3)
+        record(settings, "ajustes-bloqueador-activado")
+        XCTAssertEqual(row.value as? String, "1", "el bloqueador no quedó activado")
+        let first = loadTestPage(step: "nativo-0", wait: 400)
+        print("VELAR nativo recién activado: \(first)")
+        XCTAssertTrue(first.contains("tracker:blocked"), "el bloqueador nativo no bloquea: \(first)")
+        XCTAssertTrue(first.contains("control:ok"), "se bloqueó una petición normal: \(first)")
+        for round in 1...4 {
+            let cold = loadTestPage(step: "nativo-\(round)", wait: 300)
+            print("VELAR nativo, Safari recién abierto, \(round): \(cold)")
+            XCTAssertTrue(cold.contains("tracker:blocked control:ok cargas:1 "), "hubo carga sin bloqueo: \(cold)")
+        }
+    }
+
     // MARK: Ajustes
 
-    private func enableExtensionInSettings() {
+    private func openExtensionsInSettings() {
         // Abrir la app una vez asegura que el sistema ya conoce su extensión.
         let velar = XCUIApplication()
         velar.launch()
@@ -51,6 +78,10 @@ final class SafariExtensionTests: XCTestCase {
         XCTAssertTrue(tap(in: settings, labels: ["Safari"]), "no aparece Safari")
         record(settings, "ajustes-3-safari")
         XCTAssertTrue(tap(in: settings, labels: ["Extensions"]), "no aparece Extensions")
+    }
+
+    private func enableExtensionInSettings() {
+        openExtensionsInSettings()
         var entry = velarEntry(in: settings)
         if !entry.waitForExistence(timeout: 20) {
             // A veces la lista tarda: se sale y se vuelve a entrar una vez.
@@ -180,7 +211,7 @@ final class SafariExtensionTests: XCTestCase {
     private func velarEntry(in app: XCUIApplication) -> XCUIElement {
         let types = [XCUIElement.ElementType.cell, .button, .staticText].map { NSNumber(value: $0.rawValue) }
         return app.descendants(matching: .any).matching(NSPredicate(
-            format: "(identifier == 'app.velar.ios.extension' OR label BEGINSWITH 'Velar') AND elementType IN %@", types)).firstMatch
+            format: "(identifier == 'app.velar.ios.extension' OR (label BEGINSWITH 'Velar' AND NOT label BEGINSWITH 'Velar Shield')) AND elementType IN %@", types)).firstMatch
     }
 
     /// Toca por coordenadas: algunos botones de Safari no admiten el toque normal de accesibilidad.

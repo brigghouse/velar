@@ -5,6 +5,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { NATIVE_RULESETS, NATIVE_LIMIT, nativeRules } from './native-rules.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const source = join(root, 'extension');
@@ -83,6 +84,15 @@ async function writeIosPlan() {
   writeFileSync(join(out, 'textos.json'), `${JSON.stringify({ groups: GUIDE_GROUPS, guides: GUIDES, languages: TEXTS }, null, 2)}\n`);
 }
 
+// Reglas del bloqueador nativo de la app de iPhone.
+function writeNativeBlocker() {
+  const rules = NATIVE_RULESETS.flatMap((id) => nativeRules(JSON.parse(readFileSync(join(source, 'rules', `${id}.json`), 'utf8'))));
+  if (rules.length > NATIVE_LIMIT) throw new Error(`El bloqueador nativo tiene ${rules.length} reglas y el tope es ${NATIVE_LIMIT}`);
+  const out = join(root, 'ios', 'VelarBlocker', 'Resources');
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, 'blockerList.json'), JSON.stringify(rules));
+}
+
 export const TARGETS = Object.freeze(['chromium', 'firefox', 'safari']);
 
 export function buildAll(distDir = join(root, 'dist')) {
@@ -94,6 +104,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--ios')) {
     build('safari', join(root, 'ios', 'VelarExtension', 'Resources'));
     await writeIosPlan();
+    writeNativeBlocker();
   }
   console.log(`Velar ${base.version}: variantes generadas en dist/`);
 }

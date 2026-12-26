@@ -9,3 +9,5 @@ ios/Velar/Info.plist
 ios/VelarExtension/Info.plist
 tests/e2e/screenshots/
 ios/Velar/Resources/
+ios/VelarBlocker/Resources/
+ios/VelarBlocker/Info.plist
