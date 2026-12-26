@@ -41,11 +41,11 @@ final class SafariExtensionTests: XCTestCase {
         // iOS lo enseña con el nombre de la app; el identificador es lo único que lo distingue.
         let row = settings.descendants(matching: .any).matching(identifier: "app.velar.ios.bloqueador").firstMatch
         if !row.waitForExistence(timeout: 40) {
-            // En versiones sin identificador, la fila del bloqueador es el interruptor «Velar».
+            // En versiones sin identificador, la fila del bloqueador es la que se llama «Velar» a secas.
             record(settings, "ajustes-bloqueador-sin-id")
         }
         let target = row.exists ? row
-            : settings.switches.matching(NSPredicate(format: "label == 'Velar'")).firstMatch
+            : settings.cells.matching(NSPredicate(format: "label == 'Velar'")).firstMatch
         record(settings, "ajustes-bloqueador")
         guard target.exists else {
             XCTFail("el bloqueador nativo no sale en Ajustes")
@@ -83,6 +83,32 @@ final class SafariExtensionTests: XCTestCase {
             print("VELAR nativo, Safari recién abierto, \(round): \(cold)")
             XCTAssertTrue(cold.contains("tracker:blocked control:ok cargas:1 "), "hubo carga sin bloqueo: \(cold)")
         }
+        recordPauseOptions()
+    }
+
+    /// Guarda cómo se apagan los bloqueadores en una sola web, para citar bien los nombres de iOS.
+    private func recordPauseOptions() {
+        let reload = safari.buttons.matching(NSPredicate(format: "identifier == 'ReloadButton' OR label IN {'Reload', 'reload'}")).firstMatch
+        if reload.waitForExistence(timeout: 5) {
+            reload.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.5)
+            sleep(2)
+            record(safari, "safari-pausa-recargar")
+            safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+            sleep(1)
+        }
+        let menu = safari.buttons["PageFormatMenuButton"]
+        if menu.waitForExistence(timeout: 5) {
+            press(menu)
+            sleep(2)
+            record(safari, "safari-pausa-menu")
+        }
+        settings.launch()
+        guard tap(in: settings, labels: ["Apps"]), tap(in: settings, labels: ["Safari"]) else { return }
+        guard tap(in: settings, labels: ["Content Blockers"]) else {
+            record(settings, "ajustes-pausa-sin-bloqueadores")
+            return
+        }
+        record(settings, "ajustes-pausa")
     }
 
     // MARK: Ajustes
