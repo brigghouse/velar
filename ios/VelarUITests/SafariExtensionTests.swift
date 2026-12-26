@@ -233,8 +233,10 @@ final class SafariExtensionTests: XCTestCase {
     /// La fila o el botón de Velar: por su identificador o porque su nombre empieza por «Velar».
     private func velarEntry(in app: XCUIApplication) -> XCUIElement {
         let types = [XCUIElement.ElementType.cell, .button, .staticText].map { NSNumber(value: $0.rawValue) }
+        // En Ajustes, «Velar» a secas es el bloqueador nativo; en el menú de Safari es la extensión.
+        let byName = app == settings ? "label BEGINSWITH 'Velar:'" : "label BEGINSWITH 'Velar'"
         return app.descendants(matching: .any).matching(NSPredicate(
-            format: "(identifier == 'app.velar.ios.extension' OR (label BEGINSWITH 'Velar' AND identifier != 'app.velar.ios.bloqueador' AND NOT label IN {'Velar', 'Velar, Off', 'Velar, On'})) AND elementType IN %@", types)).firstMatch
+            format: "(identifier == 'app.velar.ios.extension' OR \(byName)) AND elementType IN %@", types)).firstMatch
     }
 
     /// Toca por coordenadas: algunos botones de Safari no admiten el toque normal de accesibilidad.
