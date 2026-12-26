@@ -14,11 +14,16 @@ concurrency:
 
 jobs:
   safari:
-    name: Nombres de los ajustes (iOS ${{ matrix.ios }})
+    name: Nombres de los ajustes (${{ matrix.idiomas }})
     strategy:
       fail-fast: false
       matrix:
         ios: ["26"]
+        idiomas:
+          - "ca:ca_ES,de:de_DE,nl:nl_NL,sv:sv_SE"
+          - "pl:pl_PL,cs:cs_CZ,ro:ro_RO,tr:tr_TR"
+          - "uk:uk_UA,ru:ru_RU,ar:ar_SA,hi:hi_IN"
+          - "id:id_ID,zh-Hans:zh_CN,ja:ja_JP,ko:ko_KR"
     # Los Mac con procesador de Apple de GitHub tienen colas largas; el de Intel arranca enseguida.
     runs-on: macos-15-intel
     timeout-minutes: 60
@@ -59,6 +64,8 @@ jobs:
       - name: Recoger los nombres
         id: prueba
         continue-on-error: true
+        env:
+          TEST_RUNNER_VELAR_LANGS: ${{ matrix.idiomas }}
         run: |
           mkdir -p capturas
           probar() {
@@ -113,7 +120,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: ajustes-ios${{ matrix.ios }}
+          name: ajustes-${{ strategy.job-index }}
           path: capturas
           retention-days: 7
       - name: Resultado

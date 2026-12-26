@@ -34,13 +34,13 @@ Se cambian en `ios/project.yml`. Hay que registrarlos en la cuenta de desarrolla
 
 ## Subir a TestFlight desde GitHub
 
-Pendiente de configurar, porque necesita secretos que solo puede crear el titular de la cuenta:
+El flujo manual `testflight.yml` compila, firma y sube la app. Faltan tres pasos que solo puede dar el titular de la cuenta de Apple, una sola vez:
 
-1. En App Store Connect, crear una clave de API (Usuarios y accesos, Integraciones) con rol «App Manager».
-2. En GitHub, Ajustes del repositorio, Secretos, añadir `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (contenido del archivo .p8) y `APPLE_TEAM_ID`.
-3. Añadir un flujo de trabajo manual que archive con firma automática y suba la compilación.
+1. En developer.apple.com, registrar los identificadores `app.velar.ios` y `app.velar.ios.extension`.
+2. En App Store Connect, crear la ficha de la app nueva con el identificador `app.velar.ios`.
+3. En su ordenador, guardar los secretos: `powershell -ExecutionPolicy Bypass -File tools\secretos-testflight.ps1`. Hace falta una clave de la API de App Store Connect con rol «Admin» (con «App Manager» la firma en la nube falla).
 
-Nunca guardes la clave .p8 en el repositorio ni en notas.
+Después, `gh workflow run testflight.yml -R brigghouse/velar`. Nunca guardes la clave .p8 en el repositorio ni en notas.
 
 ## Prueba automática en Safari
 

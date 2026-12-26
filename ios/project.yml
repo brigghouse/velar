@@ -74,6 +74,9 @@ targets:
       - path: VelarExtension/Resources/rules
         type: folder
         buildPhase: resources
+      - path: VelarExtension/Resources/fonts
+        type: folder
+        buildPhase: resources
       - path: VelarExtension/Resources/icons
         type: folder
         buildPhase: resources

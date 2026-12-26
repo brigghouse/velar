@@ -5,9 +5,14 @@ import XCTest
 /// de la app y guarda el árbol de accesibilidad. Los ajustes tienen identificadores que no
 /// cambian con el idioma, así que se puede emparejar cada identificador con su nombre.
 final class SettingsLabelsTests: XCTestCase {
-    private let languages: [(code: String, locale: String)] = [
-        ("es", "es_ES"), ("en", "en_GB"), ("fr", "fr_FR"), ("it", "it_IT"), ("pt-BR", "pt_BR"),
-    ]
+    /// Idiomas que se recogen, por ejemplo «de:de_DE,nl:nl_NL». Los pone el flujo de trabajo.
+    private var languages: [(code: String, locale: String)] {
+        let raw = ProcessInfo.processInfo.environment["VELAR_LANGS"] ?? "es:es_ES,en:en_GB"
+        return raw.split(separator: ",").compactMap { item in
+            let parts = item.split(separator: ":").map(String.init)
+            return parts.count == 2 ? (code: parts[0], locale: parts[1]) : nil
+        }
+    }
 
     override func setUp() {
         continueAfterFailure = true

@@ -1,0 +1,78 @@
+name: TestFlight
+
+# Compila la app de iPhone en un Mac de GitHub, la firma y la sube a TestFlight.
+# Solo arranca a mano y solo desde main. Necesita cuatro secretos del repositorio:
+# ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64 y APPLE_TEAM_ID (ver docs/IOS.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  subir:
+    name: Compilar y subir
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Comprobar que están los secretos
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          faltan=""
+          for nombre in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64 APPLE_TEAM_ID; do
+            [ -n "${!nombre}" ] || faltan="$faltan $nombre"
+          done
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan secretos del repositorio:$faltan. Ver docs/IOS.md"
+            exit 1
+          fi
+      - name: Pruebas unitarias y de seguridad
+        run: npm test
+      - name: Generar el proyecto
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          node tools/build.mjs --ios
+          command -v xcodegen >/dev/null || brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Compilar y archivar sin firmar
+        run: |
+          # La firma de distribución la pone el paso de subir, que no necesita iPhones registrados.
+          xcodebuild archive -project ios/Velar.xcodeproj -scheme Velar -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/Velar.xcarchive" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 30
+      - name: Firmar y subir
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/claves"
+          CLAVE="$RUNNER_TEMP/claves/AuthKey_${ASC_KEY_ID}.p8"
+          (umask 077; printf '%s' "$ASC_KEY_P8_BASE64" | base64 --decode > "$CLAVE")
+          sed "s/__EQUIPO__/$APPLE_TEAM_ID/" ios/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Velar.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/salida" \
+            -allowProvisioningUpdates -authenticationKeyPath "$CLAVE" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - name: Borrar la clave
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/claves"
