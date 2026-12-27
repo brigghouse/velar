@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.5.1 (27 de diciembre de 2026)
+
+- Plan de privacidad: para borrar el identificador de publicidad de Android se cita también la segunda ruta (Ajustes, Google, Anuncios), porque la ayuda de Google describe dos y cambia según el móvil.
+- Nombres de esa ruta contrastados con la ayuda oficial de Google en español, inglés, francés, italiano, portugués, alemán, neerlandés, polaco, ruso, japonés y coreano. En los otros doce idiomas siguen sin contrastar.
+
 ## 0.5.0 (27 de diciembre de 2026)
 
 - App de iPhone: bloqueador de contenido nativo con unos 90.000 dominios de rastreadores, anuncios y webs peligrosas. Cubre los segundos en que Safari, recién abierto, todavía no aplica las reglas de la extensión. Los resultados medidos están en `docs/IOS.md`.
