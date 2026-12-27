@@ -35,9 +35,98 @@ final class SafariExtensionTests: XCTestCase {
         }
     }
 
+    /// El bloqueador nativo. Si antes ha corrido la prueba de la extensión, están los dos encendidos,
+    /// que es como se usa de verdad.
+    func testNativeBlockerFromTheFirstLoad() {
+        openExtensionsInSettings()
+        // iOS lo enseña con el nombre de la app; el identificador es lo único que lo distingue.
+        let row = settings.descendants(matching: .any).matching(identifier: "app.velar.ios.bloqueador").firstMatch
+        if !row.waitForExistence(timeout: 40) {
+            // En versiones sin identificador, la fila del bloqueador es la que se llama «Velar» a secas.
+            record(settings, "ajustes-bloqueador-sin-id")
+        }
+        let target = row.exists ? row
+            : settings.cells.matching(NSPredicate(format: "label == 'Velar'")).firstMatch
+        record(settings, "ajustes-bloqueador")
+        guard target.exists else {
+            XCTFail("el bloqueador nativo no sale en Ajustes")
+            return
+        }
+        // Según la versión, la fila es ya un interruptor o abre una pantalla que lo tiene.
+        var toggle = target
+        if target.elementType != .switch {
+            let inside = target.switches.firstMatch
+            if inside.exists {
+                toggle = inside
+            } else {
+                press(target)
+                sleep(2)
+                toggle = settings.switches.firstMatch
+            }
+        }
+        guard toggle.waitForExistence(timeout: 10) else {
+            record(settings, "ajustes-bloqueador-sin-interruptor")
+            XCTFail("no hay interruptor para el bloqueador nativo")
+            return
+        }
+        if (toggle.value as? String) != "1" {
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        }
+        sleep(3)
+        record(settings, "ajustes-bloqueador-activado")
+        XCTAssertEqual(toggle.value as? String, "1", "el bloqueador no quedó activado")
+        // La app prepara las reglas y avisa cuando están; hasta entonces no se mide nada.
+        let velar = XCUIApplication(bundleIdentifier: "app.velar.ios")
+        velar.launch()
+        let started = Date()
+        let ready = velar.descendants(matching: .any).matching(identifier: "bloqueador-ready").firstMatch
+        // Un solo gesto corto: con más, la fila del estado se queda por encima de la pantalla.
+        velar.swipeUp(velocity: .slow)
+        record(velar, "app-bloqueador-preparando")
+        let prepared = ready.waitForExistence(timeout: 420)
+        for state in ["off", "preparing", "failed"] where velar.descendants(matching: .any)
+            .matching(identifier: "bloqueador-\(state)").firstMatch.exists {
+            print("VELAR estado que enseña la app: \(state)")
+        }
+        record(velar, "app-bloqueador")
+        print("VELAR bloqueador preparado: \(prepared), segundos: \(Int(Date().timeIntervalSince(started)))")
+        XCTAssertTrue(prepared, "la app no dice que el bloqueador esté listo")
+        for round in 1...4 {
+            let cold = loadTestPage(step: "nativo-\(round)", wait: 300)
+            print("VELAR nativo, Safari recién abierto, \(round): \(cold)")
+            XCTAssertTrue(cold.contains("tracker:blocked control:ok cargas:1 "), "hubo carga sin bloqueo: \(cold)")
+        }
+        recordPauseOptions()
+    }
+
+    /// Guarda cómo se apagan los bloqueadores en una sola web, para citar bien los nombres de iOS.
+    private func recordPauseOptions() {
+        let reload = safari.buttons.matching(NSPredicate(format: "identifier == 'ReloadButton' OR label IN {'Reload', 'reload'}")).firstMatch
+        if reload.waitForExistence(timeout: 5) {
+            reload.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.5)
+            sleep(2)
+            record(safari, "safari-pausa-recargar")
+            safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+            sleep(1)
+        }
+        let menu = safari.buttons["PageFormatMenuButton"]
+        if menu.waitForExistence(timeout: 5) {
+            press(menu)
+            sleep(2)
+            record(safari, "safari-pausa-menu")
+        }
+        settings.launch()
+        guard tap(in: settings, labels: ["Apps"]), tap(in: settings, labels: ["Safari"]) else { return }
+        guard tap(in: settings, labels: ["Content Blockers"]) else {
+            record(settings, "ajustes-pausa-sin-bloqueadores")
+            return
+        }
+        record(settings, "ajustes-pausa")
+    }
+
     // MARK: Ajustes
 
-    private func enableExtensionInSettings() {
+    private func openExtensionsInSettings() {
         // Abrir la app una vez asegura que el sistema ya conoce su extensión.
         let velar = XCUIApplication()
         velar.launch()
@@ -51,6 +140,10 @@ final class SafariExtensionTests: XCTestCase {
         XCTAssertTrue(tap(in: settings, labels: ["Safari"]), "no aparece Safari")
         record(settings, "ajustes-3-safari")
         XCTAssertTrue(tap(in: settings, labels: ["Extensions"]), "no aparece Extensions")
+    }
+
+    private func enableExtensionInSettings() {
+        openExtensionsInSettings()
         var entry = velarEntry(in: settings)
         if !entry.waitForExistence(timeout: 20) {
             // A veces la lista tarda: se sale y se vuelve a entrar una vez.
@@ -76,6 +169,11 @@ final class SafariExtensionTests: XCTestCase {
                 toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
             }
             sleep(2)
+            // En simuladores lentos el primer toque se pierde a veces.
+            if (toggle.value as? String) != "1" {
+                toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+                sleep(4)
+            }
             XCTAssertEqual(toggle.value as? String, "1", "la extensión no quedó activada")
         } else {
             XCTFail("no hay interruptor para activar la extensión")
@@ -179,8 +277,10 @@ final class SafariExtensionTests: XCTestCase {
     /// La fila o el botón de Velar: por su identificador o porque su nombre empieza por «Velar».
     private func velarEntry(in app: XCUIApplication) -> XCUIElement {
         let types = [XCUIElement.ElementType.cell, .button, .staticText].map { NSNumber(value: $0.rawValue) }
+        // En Ajustes, «Velar» a secas es el bloqueador nativo; en el menú de Safari es la extensión.
+        let byName = app == settings ? "label BEGINSWITH 'Velar:'" : "label BEGINSWITH 'Velar'"
         return app.descendants(matching: .any).matching(NSPredicate(
-            format: "(identifier == 'app.velar.ios.extension' OR label BEGINSWITH 'Velar') AND elementType IN %@", types)).firstMatch
+            format: "(identifier == 'app.velar.ios.extension' OR \(byName)) AND elementType IN %@", types)).firstMatch
     }
 
     /// Toca por coordenadas: algunos botones de Safari no admiten el toque normal de accesibilidad.

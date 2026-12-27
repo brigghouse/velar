@@ -8,6 +8,7 @@ import { normalizeHost, sanitizeExceptions, exceptionRules, MAX_EXCEPTIONS } fro
 import { computeScore, gradeFor } from '../../extension/core/score.js';
 import { CHECKS, GROUPS, valueMatches, watchDescriptor } from '../../extension/core/checks.js';
 import { PLAN, PLAN_AREAS, planProgress, sanitizePlanDone } from '../../extension/core/plan.js';
+import { NATIVE_LIMIT, NATIVE_RULESETS, nativeRules, urlFilter } from '../../tools/native-rules.mjs';
 import { loadDictionary } from '../../extension/i18n/index.js';
 import { LANGS, LANG_NAMES, direction, matchLanguage } from '../../extension/core/langs.js';
 
@@ -291,6 +292,10 @@ test('la app de iPhone tiene los mismos textos en todos sus idiomas y cita bien 
     assert.ok(texts.ui.progress.includes('{done}') && texts.ui.progress.includes('{total}'));
     // El paso que manda pulsar el botón debe usar el nombre exacto que muestra la extensión.
     assert.ok(texts.enableSteps.some((step) => step.includes(DICTS[code].app.fixAll)), `botón en ${code}`);
+    // Hay que encender dos elementos y el segundo se cita con el nombre que enseña iOS.
+    const locale = JSON.parse(readFileSync(join(root, 'extension', '_locales', code === 'zh' ? 'zh_CN' : code, 'messages.json'), 'utf8'));
+    assert.ok(texts.enableSteps[1].includes(locale.extName.message), `nombre de la extensión en ${code}`);
+    assert.equal(texts.enableSteps.length, 5, `pasos en ${code}`);
   }
   for (const guide of GUIDES) assert.ok(GUIDE_GROUPS.includes(guide.group));
 });
@@ -327,4 +332,27 @@ test('arreglar listas va en una sola petición y avisa si el navegador no las ac
   assert.deepEqual(simulate('normal'), { failed: [], calls: 1, enabled: ['ads', 'danger', 'trackers'] });
   assert.deepEqual(simulate('no-cabe'), { failed: [], calls: 4, enabled: ['ads', 'danger', 'trackers'] });
   assert.deepEqual(simulate('silencio').failed, ['ads', 'danger', 'trackers']);
+});
+
+test('el bloqueador nativo de iPhone corta solo lo que debe y cabe en el límite de Apple', () => {
+  const load = (id) => JSON.parse(readFileSync(join(root, 'extension', 'rules', `${id}.json`), 'utf8'));
+  const all = NATIVE_RULESETS.flatMap((id) => nativeRules(load(id)));
+  assert.ok(all.length <= NATIVE_LIMIT, `${all.length} reglas`);
+  const domains = NATIVE_RULESETS.flatMap((id) => load(id).flatMap((rule) => rule.condition.requestDomains));
+  assert.equal(all.length, domains.length, 'una regla por dominio');
+
+  const filter = new RegExp(urlFilter('malo.com'));
+  for (const url of ['https://malo.com/', 'https://a.b.malo.com/x.js', 'http://malo.com:8080/', 'wss://malo.com/s']) {
+    assert.ok(filter.test(url), `debe cortar ${url}`);
+  }
+  for (const url of ['https://nomalo.com/', 'https://malo.com.es/', 'https://web.es/?u=https://malo.com/', 'https://maloxcom/']) {
+    assert.ok(!filter.test(url), `no debe cortar ${url}`);
+  }
+
+  // Los rastreadores y anuncios solo se cortan dentro de otras webs; las webs peligrosas, siempre.
+  for (const id of ['trackers', 'ads']) {
+    assert.ok(nativeRules(load(id)).every((rule) => rule.trigger['load-type']?.[0] === 'third-party'), id);
+  }
+  assert.ok(nativeRules(load('danger')).every((rule) => Object.keys(rule.trigger).length === 1), 'danger');
+  assert.throws(() => nativeRules([{ id: 1, action: { type: 'allow' }, condition: { requestDomains: ['a.com'], resourceTypes: ['script'] } }]));
 });

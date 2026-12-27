@@ -4,6 +4,11 @@ name: Prueba en Safari
 # un rastreador de verdad. Solo arranca a mano: tarda y gasta minutos de Mac.
 on:
   workflow_dispatch:
+    inputs:
+      prueba:
+        description: Nombre de una sola prueba (vacío, todas)
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -64,6 +69,8 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
       - name: Probar la extensión en Safari
         id: prueba
+        env:
+          PRUEBA: ${{ inputs.prueba }}
         continue-on-error: true
         run: |
           mkdir -p capturas
@@ -71,7 +78,7 @@ jobs:
             xcodebuild test -project ios/Velar.xcodeproj -scheme VelarSafari \
               -destination "platform=iOS Simulator,id=$UDID" \
               -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/safari-$1.xcresult" \
-              -only-testing:VelarUITests/SafariExtensionTests \
+              -only-testing:VelarUITests/SafariExtensionTests${PRUEBA:+/$PRUEBA} \
               -test-timeouts-enabled NO \
               CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
               > capturas/xcodebuild.log 2>&1

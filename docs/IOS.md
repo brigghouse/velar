@@ -1,9 +1,10 @@
 # App de iPhone y iPad
 
-La app tiene dos partes:
+La app tiene tres partes:
 
 - **Velar (app).** Una pantalla en SwiftUI que explica cómo activar la extensión y guía por los ajustes de privacidad del iPhone. No se conecta a internet.
 - **Extensión de Safari.** El mismo código que la extensión de escritorio, en su variante de Safari.
+- **Bloqueador nativo.** Una lista fija de reglas que Safari compila por su cuenta. No ve la navegación, no se conecta a nada y no comparte datos con la extensión. Cubre los primeros segundos de Safari.
 
 ## Qué cambia respecto al escritorio
 
@@ -23,12 +24,13 @@ cd ios && xcodegen generate
 open Velar.xcodeproj
 ```
 
-En Xcode, elige tu equipo de desarrollo en los dos objetivos (Velar y VelarExtension) y ejecuta en un iPhone.
+En Xcode, elige tu equipo de desarrollo en los tres objetivos (Velar, VelarExtension y VelarBlocker) y ejecuta en un iPhone.
 
 ## Identificadores
 
 - App: `app.velar.ios`
 - Extensión: `app.velar.ios.extension`
+- Bloqueador nativo: `app.velar.ios.bloqueador`
 
 Se cambian en `ios/project.yml`. Hay que registrarlos en la cuenta de desarrollador de Apple antes de subir a TestFlight.
 
@@ -36,7 +38,7 @@ Se cambian en `ios/project.yml`. Hay que registrarlos en la cuenta de desarrolla
 
 El flujo manual `testflight.yml` compila, firma y sube la app. Faltan tres pasos que solo puede dar el titular de la cuenta de Apple, una sola vez:
 
-1. En developer.apple.com, registrar los identificadores `app.velar.ios` y `app.velar.ios.extension`.
+1. En developer.apple.com, registrar los identificadores `app.velar.ios`, `app.velar.ios.extension` y `app.velar.ios.bloqueador`.
 2. En App Store Connect, crear la ficha de la app nueva con el identificador `app.velar.ios`.
 3. En su ordenador, guardar los secretos: `powershell -ExecutionPolicy Bypass -File tools\secretos-testflight.ps1`. Hace falta una clave de la API de App Store Connect con rol «Admin» (con «App Manager» la firma en la nube falla).
 
@@ -79,7 +81,19 @@ Con la 0.4.4 se repitieron las cuatro vueltas con el mismo resultado: 0 s con Sa
 - Es un fallo conocido de Safari: [otros desarrolladores lo describieron en iOS 18](https://developer.apple.com/forums/thread/767080) y Safari Technology Preview 258 [anuncia un arreglo](https://ppc.land/apples-safari-preview-drops-the-unload-event-that-analytics-scripts-used/). No hay fecha para iOS.
 - Los tiempos son de simuladores lentos. Falta medirlo en un iPhone real.
 - Velar lo avisa en su ventana y pide recargar la primera página.
-- Salida prevista: un bloqueador de contenido nativo dentro de la app, que no usa este mecanismo. Está en pruebas en la rama `bloqueador-ios`. En el simulador de iOS 26, con solo ese bloqueador encendido, el rastreador se cortó en la primera carga las cuatro veces que se abrió Safari de cero. En iOS 18 falta medirlo.
+- Desde la 0.5.0 lo cubre el bloqueador nativo. Medido él solo, con la extensión apagada:
+
+| Simulador | Recién encendido, Safari ya usado | Safari recién abierto (cuatro veces) |
+| --- | --- | --- |
+| iOS 18, vuelta 1 | no bloqueó en 401 s | 0 s las cuatro |
+| iOS 18, vuelta 2 | 35 s | 0 s las cuatro |
+| iOS 26, vuelta 1 | 15 s | 0 s las cuatro |
+| iOS 26, vuelta 2 | 48 s | 0 s las cuatro |
+
+- Con la extensión y el bloqueador encendidos a la vez, 5 de 16 aperturas volvieron a dejar unos segundos sin bloqueo. El registro de Safari de una de esas vueltas dice que la carga del bloqueador se interrumpió (`SFErrorDomain` 3). La prueba cerraba Safari justo después de encenderlo. Por eso ahora prepara las reglas la app, que avisa cuando están listas.
+- Con ese cambio y los dos encendidos, el rastreador se cortó en la primera carga en las 16 aperturas (ocho en iOS 18 y ocho en iOS 26). La app tardó entre 35 y 67 segundos en decir que estaba listo en tres vueltas. En la cuarta dijo por error que iOS no había podido prepararlo, y desde entonces reintenta sola.
+- Medida final de la 0.5.0, con los reintentos: 16 de 16 aperturas bloquean en la primera carga y la app acaba diciendo que está listo en las cuatro vueltas (entre 36 y 75 segundos). Una de las cargas de iOS 18 tardó 163 segundos en dar resultado, aunque con el rastreador bloqueado. No se sabe por qué; hay que vigilarlo en un iPhone real.
+- Los sitios en pausa de la extensión no afectan al bloqueador nativo. iOS ya deja apagarlo web por web en el menú de Safari («Turn Off Content Blockers» en inglés). Compartir la lista habría pedido más permisos.
 
 ### Lo que la prueba ha enseñado
 
