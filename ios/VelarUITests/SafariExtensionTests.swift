@@ -35,7 +35,8 @@ final class SafariExtensionTests: XCTestCase {
         }
     }
 
-    /// Solo el bloqueador nativo, con la extensión web apagada: así se sabe qué hace él.
+    /// El bloqueador nativo. Si antes ha corrido la prueba de la extensión, están los dos encendidos,
+    /// que es como se usa de verdad.
     func testNativeBlockerFromTheFirstLoad() {
         openExtensionsInSettings()
         // iOS lo enseña con el nombre de la app; el identificador es lo único que lo distingue.
@@ -74,10 +75,17 @@ final class SafariExtensionTests: XCTestCase {
         sleep(3)
         record(settings, "ajustes-bloqueador-activado")
         XCTAssertEqual(toggle.value as? String, "1", "el bloqueador no quedó activado")
-        let first = loadTestPage(step: "nativo-0", wait: 90)
-        print("VELAR nativo recién activado: \(first)")
-        // Con Safari ya usado puede no hacer efecto hasta reabrirlo; se anota, y la app lo avisa.
-        XCTAssertTrue(first.contains("control:ok"), "se bloqueó una petición normal: \(first)")
+        // La app prepara las reglas y avisa cuando están; hasta entonces no se mide nada.
+        let velar = XCUIApplication(bundleIdentifier: "app.velar.ios")
+        velar.launch()
+        let started = Date()
+        let ready = velar.descendants(matching: .any).matching(identifier: "bloqueador-ready").firstMatch
+        for _ in 0..<3 where !ready.waitForExistence(timeout: 3) { velar.swipeUp() }
+        record(velar, "app-bloqueador-preparando")
+        let prepared = ready.waitForExistence(timeout: 420)
+        record(velar, "app-bloqueador")
+        print("VELAR bloqueador preparado: \(prepared), segundos: \(Int(Date().timeIntervalSince(started)))")
+        XCTAssertTrue(prepared, "la app no dice que el bloqueador esté listo")
         for round in 1...4 {
             let cold = loadTestPage(step: "nativo-\(round)", wait: 300)
             print("VELAR nativo, Safari recién abierto, \(round): \(cold)")
@@ -156,6 +164,11 @@ final class SafariExtensionTests: XCTestCase {
                 toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
             }
             sleep(2)
+            // En simuladores lentos el primer toque se pierde a veces.
+            if (toggle.value as? String) != "1" {
+                toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+                sleep(4)
+            }
             XCTAssertEqual(toggle.value as? String, "1", "la extensión no quedó activada")
         } else {
             XCTFail("no hay interruptor para activar la extensión")

@@ -41,6 +41,7 @@ private struct SafariTab: View {
                             Text(step)
                         }
                     }
+                    BlockerStatusRow()
                     Button(Texts.ui("openSettings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
                             UIApplication.shared.open(url)
