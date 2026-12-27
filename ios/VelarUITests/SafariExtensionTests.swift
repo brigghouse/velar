@@ -80,9 +80,14 @@ final class SafariExtensionTests: XCTestCase {
         velar.launch()
         let started = Date()
         let ready = velar.descendants(matching: .any).matching(identifier: "bloqueador-ready").firstMatch
-        for _ in 0..<3 where !ready.waitForExistence(timeout: 3) { velar.swipeUp() }
+        // Un solo gesto corto: con más, la fila del estado se queda por encima de la pantalla.
+        velar.swipeUp(velocity: .slow)
         record(velar, "app-bloqueador-preparando")
         let prepared = ready.waitForExistence(timeout: 420)
+        for state in ["off", "preparing", "failed"] where velar.descendants(matching: .any)
+            .matching(identifier: "bloqueador-\(state)").firstMatch.exists {
+            print("VELAR estado que enseña la app: \(state)")
+        }
         record(velar, "app-bloqueador")
         print("VELAR bloqueador preparado: \(prepared), segundos: \(Int(Date().timeIntervalSince(started)))")
         XCTAssertTrue(prepared, "la app no dice que el bloqueador esté listo")

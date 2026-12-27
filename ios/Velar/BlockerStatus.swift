@@ -37,7 +37,7 @@ final class BlockerStatus: ObservableObject {
             return
         }
         state = .preparing
-        if await reload() {
+        if await reloadWithRetries() {
             store.set(version, forKey: Self.readyKey)
             state = .ready
         } else {
@@ -52,6 +52,16 @@ final class BlockerStatus: ObservableObject {
                 continuation.resume(returning: state?.isEnabled ?? false)
             }
         }
+    }
+
+    /// Justo después de encenderlo en Ajustes el primer intento puede fallar aunque el bloqueador
+    /// acabe funcionando, así que se reintenta antes de decir que algo va mal.
+    private func reloadWithRetries() async -> Bool {
+        for pause in [10, 20, 30, 0] {
+            if await reload() { return true }
+            if pause > 0 { try? await Task.sleep(for: .seconds(pause)) }
+        }
+        return false
     }
 
     private func reload() async -> Bool {

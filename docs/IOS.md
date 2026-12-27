@@ -91,6 +91,7 @@ Con la 0.4.4 se repitieron las cuatro vueltas con el mismo resultado: 0 s con Sa
 | iOS 26, vuelta 2 | 48 s | 0 s las cuatro |
 
 - Con la extensión y el bloqueador encendidos a la vez, 5 de 16 aperturas volvieron a dejar unos segundos sin bloqueo. El registro de Safari de una de esas vueltas dice que la carga del bloqueador se interrumpió (`SFErrorDomain` 3). La prueba cerraba Safari justo después de encenderlo. Por eso ahora prepara las reglas la app, que avisa cuando están listas.
+- Con ese cambio y los dos encendidos, el rastreador se cortó en la primera carga en las 16 aperturas (ocho en iOS 18 y ocho en iOS 26). La app tardó entre 35 y 67 segundos en decir que estaba listo en tres vueltas. En la cuarta dijo por error que iOS no había podido prepararlo, y desde entonces reintenta sola.
 - Los sitios en pausa de la extensión no afectan al bloqueador nativo. iOS ya deja apagarlo web por web en el menú de Safari («Turn Off Content Blockers» en inglés). Compartir la lista habría pedido más permisos.
 
 ### Lo que la prueba ha enseñado
